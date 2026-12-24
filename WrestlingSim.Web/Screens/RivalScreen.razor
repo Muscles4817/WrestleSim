@@ -170,7 +170,6 @@ else
                     <div class="panel__title">What it expects</div>
                     <div class="kpis kpis--inpanel">
                         <div class="kpi"><span class="kpi__key">Its houses</span><span class="kpi__val">@Money.Percent(outlook.Fill)</span><span class="kpi__sub">over the next month</span></div>
-                        <div class="kpi"><span class="kpi__key">Its shows</span><span class="kpi__val">@outlook.Rating.ToString("F0")</span><span class="kpi__sub">expected rating</span></div>
                         <div class="kpi">
                             <span class="kpi__key">Money</span>
                             <span class="kpi__val @(outlook.RunwayDays >= 9999 ? "grade--great" : outlook.RunwayDays < 180 ? "grade--poor" : "")">@(outlook.RunwayDays >= 9999 ? "Making money" : $"{Math.Max(1, outlook.RunwayDays / 30)} months")</span>

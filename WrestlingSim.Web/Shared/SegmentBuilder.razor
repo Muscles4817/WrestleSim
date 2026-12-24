@@ -302,7 +302,7 @@
             {
                 var forecast = Turns.Forecast(booked.Who, booked.To, Kind, Today);
                 <div class="notice notice--info mt">
-                    <strong>@booked.Who.RingName turning @Turns.Label(booked.To): @Turns.Words(forecast.Payoff).</strong>
+                    <strong>@booked.Who.RingName turning @Turns.Label(booked.To).</strong>
                     @foreach (var why in forecast.Because) { <div class="small">@why</div> }
                 </div>
             }

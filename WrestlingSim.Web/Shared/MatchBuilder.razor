@@ -465,7 +465,7 @@
                     @* PrestigeLabel — the string that says "genuinely prestigious" — existed,
                        and was used in the tip *below* this list rather than on the option you
                        are choosing between. "Prestige 68" is not a consequence. *@
-                    <span class="pick__meta">@t.PrestigeLabel<br />+@t.StakesBonus.ToString("F0") crowd at the bell</span>
+                    <span class="pick__meta">@t.PrestigeLabel</span>
                 </button>
             }
         </div>
@@ -474,7 +474,7 @@
         {
             <div class="notice notice--tip mt">
                 <strong>@title.Name — prestige @Shown.Whole(title.Prestige).</strong>
-                @title.PrestigeLabel. Worth +@title.StakesBonus.ToString("F0") crowd energy at the bell.
+                @title.PrestigeLabel. The more it means, the louder they are at the bell.
                 <br />
                 Titles do not change hands on a disqualification or a count-out. Book one of
                 those and the champion walks out still champion, whoever won the match.
@@ -582,9 +582,6 @@
                     <span class="pick__body">
                         <span class="pick__name">
                             This is the final match
-                            <span class="badge @(BlowOffWorthIt ? "badge--gold" : "badge--bad")">
-                                @Shown.Factor(BlowOffPayoff) on the finish
-                            </span>
                         </span>
                         <span class="pick__desc">
                             The rivalry ends here and goes in the record book. It has to have a real
@@ -704,25 +701,20 @@
                     <strong>The story has not got there.</strong>
                     @StipulationRules.Label(stipulation) wants a level @StipulationRules.DemandsLevel(stipulation, title is not null)
                     rivalry and this one is level @PendingLevel. A stipulation nobody earned tells the room
-                    the promotion has run out of ideas — it is worth
-                    <strong>@Shown.Whole(StipulationStakes * 10) crowd energy</strong>, which is worse
-                    than booking nothing.
+                    the promotion has run out of ideas, which is worse than booking nothing.
                 </div>
             }
             else if (Freshness(stipulation) < 0.9)
             {
                 <div class="notice notice--warn mt">
-                    <strong>This was on recently.</strong> Worth
-                    @((Freshness(stipulation) * 100).ToString("F0"))% of a rare one
-                    (+@Shown.Whole(StipulationStakes * 10)). A cage match is special once a year;
+                    <strong>This was on recently,</strong> so it means less tonight. A cage match is special once a year;
                     run monthly it devalues every cage match you will ever book.
                 </div>
             }
             else
             {
                 <div class="notice notice--info mt">
-                    Earned, and it has been a while — worth
-                    <strong>+@Shown.Whole(StipulationStakes * 10) crowd energy</strong>.
+                    Earned, and it has been a while.
                     Every stipulation takes away the disqualification and the count-out, so
                     nobody in this match can lose cheaply.
                 </div>
@@ -1504,9 +1496,6 @@
 
     private int? DaysSince(Stipulation stip) =>
         State.Career is { } career ? career.Stipulations.DaysSince(stip, PricedOn) : null;
-
-    private double StipulationStakes =>
-        StipulationRules.StakesBonus(stipulation, FeudReached, DaysSince(stipulation), title is not null);
 
     private string FreshnessLabel(Stipulation stip)
     {

@@ -42,8 +42,10 @@ Humourless), five with no opposite, and twelve unlocked by four or five stars in
 
 ## Match styles and gimmick matches
 
-- **Fit** (`Engine/MatchFit.cs`). Every kind of match gets one to five stars for the people in it: what
-  the crowd came for plus what their traits do in it. Three stars neither helps nor hurts. Over 100
+- **Fit** (`Engine/MatchFit.cs`). Every kind of match gets points for the people in it: what
+  the crowd came for plus what their traits do in it. Zero neither helps nor hurts. *The player saw this as one to
+  five stars until the owner said no (24 Dec 2026): you should not know how good a match will be before
+  it happens. The builder now gives the reason in words, and only rival bookers read the points.* Over 100
   random real pairs the fit and the engine agree at r = 0.86, and booking the suggested kind gives up
   1.0 point out of 100 where a random one gives up 6.1.
 - **Four more gimmick matches** (`Engine/StipulationRules.cs`):
