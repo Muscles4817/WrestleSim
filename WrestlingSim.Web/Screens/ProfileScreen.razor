@@ -263,6 +263,10 @@ else
                        Variant="@(w.Sharpness <= RingCondition.RustyThreshold ? "heel" : "gold")" />
             </div>
             }
+            @if (w.IsAway(today))
+            {
+                <div class="warnbox mt"><strong>@Career.AwayNote(w)</strong></div>
+            }
             @if (w.Injury is { } injury && injury.KeepsOut(today))
             {
                 <div class="warnbox mt"><strong>@injury.Describe(today)</strong></div>

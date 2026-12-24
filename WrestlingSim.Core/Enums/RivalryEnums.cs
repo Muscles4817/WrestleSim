@@ -25,6 +25,8 @@ namespace WrestlingSim.Enums
         StolenWin,
         /// <summary>A clean final match, and a handshake after it.</summary>
         Handshake,
+        /// <summary>The final match was for the right to stay, and the loser is gone for a while.</summary>
+        LoserLeaves,
         /// <summary>The booker dropped it.</summary>
         LetGo,
         /// <summary>Nobody told it any more.</summary>

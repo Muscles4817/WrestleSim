@@ -164,20 +164,24 @@ namespace WrestlingSim.Models.World
         public NonCompete? NonCompeteOf(Wrestler w) =>
             NonCompetes.FirstOrDefault(n => n.WrestlerId == w.Id && n.Until > CurrentDate);
 
-        /// <summary>Why the player cannot book them, or null if they can.</summary>
-        public string? Unavailable(Wrestler w) =>
+        /// <summary>Why the player cannot book them, or null if they can. Read on the night of the show, or today.</summary>
+        public string? Unavailable(Wrestler w, DateOnly? on = null) =>
             SignedTo(w) is { } r ? $"signed to {r.Name}"
+            : w.IsAway(on ?? CurrentDate) ? AwayNote(w)
             : w.IsRetired ? $"retired in {w.RetiredOn:yyyy}"
             : NonCompeteOf(w) is { } n ? $"under a non-compete until {n.Until:d MMM}"
             // Below television the player books their own region, like every promotion there.
             : ContractOf(w) is null && !Promotion.CanBook(w) && w.Region is { } far ? $"works in {far.Name()}, outside your region"
             : null;
 
+        /// <summary>The words for somebody who lost a loser-leaves match.</summary>
+        public static string AwayNote(Wrestler w) => $"lost a loser-leaves match, back {w.AwayUntil:d MMM}";
+
         /// <summary>Everybody on a card the player cannot put in the ring, and why.</summary>
         public IReadOnlyList<(Wrestler Wrestler, string Why)> UnavailableOnCard(ScheduledShow show) =>
             show.Card.SelectMany(i => i.Wrestlers).Distinct()
                 // A part-timer works the big shows and nothing else, for the player as for anybody.
-                .Select(w => (w, Unavailable(w) ?? (w.IsPartTime && show.Type != ShowType.PremiumEvent ? "works big shows only now" : null)))
+                .Select(w => (w, Unavailable(w, show.Date) ?? (w.IsPartTime && show.Type != ShowType.PremiumEvent ? "works big shows only now" : null)))
                 .Where(x => x.Item2 is not null)
                 .Select(x => (x.w, x.Item2!))
                 .ToList();

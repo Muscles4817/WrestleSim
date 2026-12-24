@@ -27,10 +27,12 @@ namespace WrestlingSim.Enums
     /// the match happens, and the engine has no notion of location. A menu entry that is a
     /// mechanical duplicate of the one above it is a menu that lies.
     ///
-    /// The rest of doc 20 §6.2 — Hell in a Cell, Ladder/TLC, Career, Mask, Hair, Loser
-    /// Leaves Town — is not here either, for a different reason: those are paid for with
-    /// bodies and with roster departures, and this codebase has neither a match injury
-    /// model nor a way to write somebody off.
+    /// Four more (24 Dec 2026) name a different way to win rather than only removing some:
+    /// Submission, Tables, Ladder and Iron Man. They waited for a match injury model, because
+    /// ladders and tables are paid for with bodies (<see cref="Engine.StipulationRules.Danger"/>).
+    /// Loser Leaves Town is an ending rather than a set of rules, so it is on the plan
+    /// (<see cref="Models.MatchPlan.MatchPlan.LoserLeaves"/>). Hell in a Cell, Mask and Hair are
+    /// still not here.
     /// </summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum Stipulation
@@ -63,6 +65,18 @@ namespace WrestlingSim.Enums
         /// a single way to win rather than removing several, which is why it is not simply
         /// one notch above <see cref="LastManStanding"/> on what it forbids.
         /// </summary>
-        IQuit
+        IQuit,
+
+        /// <summary>Only a tap-out wins. The quiet one: about who is better, not who is hurt.</summary>
+        Submission,
+
+        /// <summary>Put the other one through a table. No pins, no holds.</summary>
+        Tables,
+
+        /// <summary>Something hangs over the ring, and whoever climbs up and takes it wins.</summary>
+        Ladder,
+
+        /// <summary>Most falls inside the time limit. One against one, and long.</summary>
+        IronMan
     }
 }

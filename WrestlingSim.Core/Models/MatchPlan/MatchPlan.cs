@@ -159,6 +159,12 @@ namespace WrestlingSim.Models.MatchPlan
         public bool Handshake { get; set; }
 
         /// <summary>
+        /// Whoever loses the final match is gone for <see cref="Engine.Rivalries.AwayDays"/> days.
+        /// Bigger than an ordinary ending, and paid for with somebody you cannot book.
+        /// </summary>
+        public bool LoserLeaves { get; set; }
+
+        /// <summary>
         /// How the match is worked, as the scoring reads it.
         ///
         /// **No longer a player input.** It used to be a step in the builder, where the
@@ -550,6 +556,22 @@ namespace WrestlingSim.Models.MatchPlan
                 errors.Add(
                     $"A {Engine.StipulationRules.Label(Stipulation)} match cannot end that " +
                     $"way. {Engine.StipulationRules.Says(Stipulation)}");
+
+            if (Stipulation == Stipulation.IronMan)
+            {
+                if (IsMultiMan || IsTagMatch) errors.Add("An Iron Man match is one against one.");
+                if (Beats.Sum(b => b.DurationMinutes) < Engine.StipulationRules.IronManMinutes)
+                    errors.Add($"An Iron Man match needs at least {Engine.StipulationRules.IronManMinutes} minutes.");
+            }
+            if (Stipulation is Stipulation.Ladder or Stipulation.Tables && Beats.Any(b => b.IsElimination))
+                errors.Add($"{Engine.StipulationRules.AMatch(Stipulation)} is won once. It cannot have eliminations.");
+
+            if (LoserLeaves)
+            {
+                if (!IsBlowOff) errors.Add("Loser leaves only makes sense as the final match of a rivalry.");
+                if (Handshake)  errors.Add("They cannot shake hands and send the loser away. Pick one ending.");
+                if (IsMultiMan) errors.Add("Loser leaves needs two sides.");
+            }
 
             // ── Title ────────────────────────────────────────────────────────
             if (TitleAtStake is { } title)

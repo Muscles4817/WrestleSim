@@ -88,6 +88,40 @@ namespace WrestlingSim.Engine
         public static double Fit(RivalryTheme theme, RivalryBeat kind) =>
             Feeds(theme).Contains(kind) ? 1.3 : Cheapens(theme).Contains(kind) ? 0.6 : 1.0;
 
+        /// <summary>
+        /// The same for a gimmick match, which depends on the gimmick: a cage feeds a grudge and
+        /// cheapens a rivalry built on respect, and an iron man match does neither harm nor good to
+        /// a grudge and is what respect has been building to.
+        /// </summary>
+        public static double Fit(RivalryTheme theme, RivalryStep step)
+        {
+            if (step.Kind != RivalryBeat.GimmickMatch || step.Rules == Stipulation.None) return Fit(theme, step.Kind);
+            if (GoodRules(theme).Contains(step.Rules)) return 1.3;
+            return theme == RivalryTheme.Respect && StipulationRules.IsRough(step.Rules) && step.Rules != Stipulation.Ladder ? 0.6 : 1.0;
+        }
+
+        /// <summary>The rules that suit what a rivalry is about, biggest first.</summary>
+        public static IReadOnlyList<Stipulation> GoodRules(RivalryTheme theme) => theme switch
+        {
+            RivalryTheme.Title         => [Stipulation.Ladder, Stipulation.IronMan],
+            RivalryTheme.Respect       => [Stipulation.IronMan, Stipulation.Submission],
+            RivalryTheme.PowerStruggle => [Stipulation.SteelCage, Stipulation.NoDisqualification],
+            RivalryTheme.Betrayal      => [Stipulation.IQuit, Stipulation.LastManStanding, Stipulation.SteelCage, Stipulation.NoDisqualification],
+            _                          => [Stipulation.IQuit, Stipulation.LastManStanding, Stipulation.SteelCage, Stipulation.Tables, Stipulation.NoDisqualification]
+        };
+
+        /// <summary>The rules that suit this rivalry and that it has already earned, biggest first.</summary>
+        public static IReadOnlyList<Stipulation> RulesFor(Feud feud, bool forTitle = false) =>
+            GoodRules(feud.Theme)
+                .Where(r => StipulationRules.Escalation(r, feud.Intensity, forTitle) >= 0)
+                .Where(r => r != Stipulation.IronMan || (!feud.IsMultiParty && feud.Camps.All(c => c.Count == 1)))
+                .ToList();
+
+        /// <summary>The step as the subject of a sentence: a gimmick match goes by its own name.</summary>
+        public static string Name(RivalryStep step) =>
+            step.Kind == RivalryBeat.GimmickMatch && step.Rules != Stipulation.None
+                ? StipulationRules.AMatch(step.Rules) : Name(step.Kind);
+
         public static bool IsMatch(RivalryBeat kind) =>
             kind is RivalryBeat.Match or RivalryBeat.TitleMatch or RivalryBeat.GimmickMatch;
 
@@ -233,6 +267,8 @@ namespace WrestlingSim.Engine
             if (Math.Abs(feud.UpperHand) >= 2) wishes.Add(FanDemand.Revenge);
             if (championInvolved && feud.Theme == RivalryTheme.Title) wishes.Add(FanDemand.TitleShot);
             if (feud.Theme is RivalryTheme.Grudge or RivalryTheme.Betrayal && feud.Level >= 5) wishes.Add(FanDemand.GimmickMatch);
+            if (feud.Theme is RivalryTheme.Title or RivalryTheme.Respect && feud.Level >= 5 && RulesFor(feud, championInvolved).Count > 0)
+                wishes.Add(FanDemand.GimmickMatch);
             if (feud.Theme is RivalryTheme.PowerStruggle) wishes.Add(FanDemand.Answer);
             wishes.Add(FanDemand.Rematch);
 
@@ -250,7 +286,7 @@ namespace WrestlingSim.Engine
                 FanDemand.Rematch      => match && step.Settled,
                 FanDemand.Answer       => IsTalk(step.Kind) || step.Kind == RivalryBeat.Authority,
                 FanDemand.TitleShot    => step.Kind == RivalryBeat.TitleMatch,
-                FanDemand.GimmickMatch => step.Kind == RivalryBeat.GimmickMatch,
+                FanDemand.GimmickMatch => step.Kind == RivalryBeat.GimmickMatch && Fit(feud.Theme, step) >= 1,
                 FanDemand.Revenge      => step.CameOutAhead is { } ahead && feud.Behind?.Contains(ahead) == true
                                           && (match ? step.Settled : IsPhysical(step.Kind)),
                 FanDemand.FinalMatch   => step.Final && match && step.Settled,
@@ -282,10 +318,17 @@ namespace WrestlingSim.Engine
                 FanDemand.Answer       => "somebody to explain themselves on the microphone",
                 FanDemand.Revenge      => $"{behind} to get revenge, with a win or an attack",
                 FanDemand.TitleShot    => "the title on the line",
-                FanDemand.GimmickMatch => "a gimmick match, such as a steel cage",
+                FanDemand.GimmickMatch => $"a gimmick match, such as {Example(feud)}",
                 FanDemand.FinalMatch   => "the final match",
                 _                      => "nothing in particular yet"
             };
+        }
+
+        private static string Example(Feud feud)
+        {
+            string like = StipulationRules.AMatch(RulesFor(feud, forTitle: feud.Theme == RivalryTheme.Title)
+                .FirstOrDefault(GoodRules(feud.Theme)[^1]));
+            return char.ToLowerInvariant(like[0]) + like[1..];
         }
 
         // ── Ending it ────────────────────────────────────────────────────────
@@ -295,6 +338,7 @@ namespace WrestlingSim.Engine
             RivalryEnding.CleanWin  => "Settled clean",
             RivalryEnding.StolenWin => "Stolen in the final match",
             RivalryEnding.Handshake => "Ended with a handshake",
+            RivalryEnding.LoserLeaves => "Loser had to leave",
             RivalryEnding.LetGo     => "Dropped",
             RivalryEnding.Faded     => "Faded away",
             _                       => "Split by a draft"
@@ -326,6 +370,7 @@ namespace WrestlingSim.Engine
             var (won, lost) = ending switch
             {
                 RivalryEnding.StolenWin => (0.5, 0.6),
+                RivalryEnding.LoserLeaves => (1.25, 0.3),
                 RivalryEnding.Handshake => feud.Theme == RivalryTheme.Respect ? (0.9, 0.9) : (0.6, 0.4),
                 _                       => (1.0, 0.3)
             };
@@ -338,6 +383,20 @@ namespace WrestlingSim.Engine
             }
             return [.. winners.Select(w => For(w, won, winners.Count)), .. losers.Select(w => For(w, lost, losers.Count))];
         }
+
+        // ── Loser leaves ─────────────────────────────────────────────────────
+
+        /// <summary>How long the loser of a loser-leaves match is gone.</summary>
+        public const int AwayDays = 56;
+
+        /// <summary>Below this nobody believes anybody would leave over it.</summary>
+        public const int LeavingLevel = 6;
+
+        /// <summary>What it does to the finish, on top of the ordinary ending.</summary>
+        public static double LeavingStakes(int level) => level >= LeavingLevel ? 1.10 : 0.90;
+
+        /// <summary>Somebody back from it is news: this much popularity, before the usual damping.</summary>
+        public const double ComebackPop = 2.5;
 
         /// <summary>Trust lost by dropping it without an ending: nothing below level 5 or once it is stale.</summary>
         public static double LetGoDistrust(Feud feud) =>
@@ -377,8 +436,8 @@ namespace WrestlingSim.Engine
         public static IReadOnlyList<(string Text, bool? Good)> Outlook(Feud feud, RivalryStep step)
         {
             var lines = new List<(string, bool?)>();
-            string what = Name(step.Kind), theme = About(feud.Theme);
-            double fit = Fit(feud.Theme, step.Kind), again = Repeated(feud.Recent, step.Kind);
+            string what = Name(step), theme = About(feud.Theme);
+            double fit = Fit(feud.Theme, step), again = Repeated(feud.Recent, step.Kind);
 
             lines.Add(fit > 1 ? ($"{what} feeds {theme}.", true)
                     : fit < 1 ? ($"{what} cheapens {theme}.", false)

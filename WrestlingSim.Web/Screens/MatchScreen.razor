@@ -32,7 +32,7 @@ else
     <div class="winstrip reveal" style="--d:.16s">
         <span class="winstrip__label">Winner</span>
         <span class="winstrip__who">@result.Winner.RingName</span>
-        <span class="winstrip__how">@FinishLabel()</span>
+        <span class="winstrip__how">@FinishLabel()@(result.Falls is { } falls ? $", {falls.Won} falls to {falls.Lost}" : "")</span>
     </div>
 
     <div class="verdict reveal reveal--pop" style="--d:.3s">

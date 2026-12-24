@@ -1,0 +1,45 @@
+@* What kind of match, with how well each suits these two in stars. The best is marked; the
+   reason under the one picked is the loudest thing for or against it (Engine/MatchFit.cs). *@
+<div>
+    <div class="chips">
+        @foreach (var fit in Fits.OrderBy(f => f.Story))
+        {
+            var pick = fit;
+            <button class="chip @(Picked == pick.Story ? "is-active" : "")" aria-pressed="@(Picked == pick.Story ? "true" : "false")"
+                    @onclick="() => OnPick.InvokeAsync(pick.Story)">
+                @Label(pick.Story) <SkillStars Value="pick.Stars" Compact="true" />
+            </button>
+        }
+    </div>
+    @if (Fits.FirstOrDefault(f => f.Story == Picked) is { } chosen)
+    {
+        <div class="small mt @(chosen.Points >= 1 ? "grade--great" : chosen.Points <= -1 ? "grade--poor" : "muted")">@chosen.Why</div>
+        @if (Best.Story != Picked && Best.Points - chosen.Points >= 2)
+        {
+            <div class="small muted">Best for these two: @Label(Best.Story).</div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Traits.Setting Setting { get; set; } = default!;
+    [Parameter] public Feud? Feud { get; set; }
+    [Parameter] public MatchStory Picked { get; set; }
+    [Parameter] public EventCallback<MatchStory> OnPick { get; set; }
+
+    private IReadOnlyList<StructureFit> Fits = [];
+    private StructureFit Best => Fits.First(f => f.Story != MatchStory.Showcase);
+
+    protected override void OnParametersSet() => Fits = MatchFit.All(Setting, Feud);
+
+    public static string Label(MatchStory story) => story switch
+    {
+        MatchStory.EvenContest         => "Even contest",
+        MatchStory.FaceInPeril         => "Underdog comeback",
+        MatchStory.Grudge              => "Grudge fight",
+        MatchStory.TechnicalExhibition => "Technical classic",
+        MatchStory.DavidAndGoliath     => "David and Goliath",
+        MatchStory.Spectacle           => "Spotfest",
+        _                              => "Squash"
+    };
+}

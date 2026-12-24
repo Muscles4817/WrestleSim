@@ -93,6 +93,18 @@ namespace WrestlingSim.Engine
             Stipulation.NoDisqualification =>
                 new(MatchStory.Grudge, 0.7, "No disqualification. The rules were removed for a reason."),
 
+            Stipulation.Tables =>
+                new(MatchStory.Grudge, 0.7, "Tables. Somebody is going through one."),
+
+            Stipulation.Ladder =>
+                new(MatchStory.Spectacle, 0.8, "A ladder. They came to see somebody fall off it."),
+
+            Stipulation.Submission =>
+                new(MatchStory.TechnicalExhibition, 0.75, "Submission rules. They want holds, not fists."),
+
+            Stipulation.IronMan =>
+                new(MatchStory.EvenContest, 0.8, "An Iron Man match. The crowd wants to know who is better, over and over."),
+
             _ => null
         };
 

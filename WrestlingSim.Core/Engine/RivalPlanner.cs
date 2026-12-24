@@ -391,7 +391,7 @@ namespace WrestlingSim.Engine
             foreach (var id in heads)
             {
                 var w = career.FindWrestler(id);
-                if (w is null || w.IsRetired || rival.ContractOf(w) is null || w.IsInjured(career.CurrentDate)
+                if (w is null || w.IsRetired || rival.ContractOf(w) is null || w.CannotWork(career.CurrentDate)
                     || (HolderOf(career, w) is { } holder && holder != rival)) return true;
             }
             return false;

@@ -596,7 +596,21 @@
 
                 @if (isBlowOff)
                 {
-                    <button class="pick mt @(handshake ? "is-selected" : "")" @onclick="() => handshake = !handshake">
+                    @if (State.InCareer && !IsMultiMan)
+                    {
+                        <button class="pick mt @(loserLeaves ? "is-selected" : "")" @onclick="() => { loserLeaves = !loserLeaves; handshake = false; }">
+                            <span class="pick__body">
+                                <span class="pick__name">Loser has to leave</span>
+                                <span class="pick__desc">
+                                    The loser is gone for @(Rivalries.AwayDays / 7) weeks. You still pay them, and they come back to a big reaction.
+                                    @(PendingLevel < Rivalries.LeavingLevel
+                                        ? $"Below level {Rivalries.LeavingLevel} nobody believes it, and the finish suffers."
+                                        : "The winner gets more out of it than any other ending.")
+                                </span>
+                            </span>
+                        </button>
+                    }
+                    <button class="pick mt @(handshake ? "is-selected" : "")" @onclick="() => { handshake = !handshake; loserLeaves = false; }">
                         <span class="pick__body">
                             <span class="pick__name">Shake hands afterwards</span>
                             <span class="pick__desc">
@@ -657,10 +671,10 @@
     <div class="panel">
         <div class="panel__title">The stipulation</div>
         <div class="picks">
-            @foreach (var st in Enum.GetValues<Stipulation>())
+            @foreach (var st in Enum.GetValues<Stipulation>().Where(x => x != Stipulation.IronMan || (sideCount == 2 && sideSize == 1)))
             {
                 var stip = st;
-                var earned = StipulationRules.Escalation(stip, FeudReached) >= 0;
+                var earned = StipulationRules.Escalation(stip, FeudReached, title is not null) >= 0;
                 <button class="pick @(stipulation == stip ? "is-selected" : "")"
                         @onclick="() => stipulation = stip">
                     <span class="pick__body">
@@ -668,7 +682,7 @@
                             @StipulationRules.Label(stip)
                             @if (stip != Stipulation.None && !earned)
                             {
-                                <span class="badge badge--heel">needs level @StipulationRules.DemandsLevel(stip)</span>
+                                <span class="badge badge--heel">needs level @StipulationRules.DemandsLevel(stip, title is not null)</span>
                             }
                         </span>
                         @* One span, because .pick__desc is inline and a second one runs on
@@ -684,11 +698,11 @@
 
         @if (stipulation != Stipulation.None)
         {
-            @if (StipulationRules.Escalation(stipulation, FeudReached) < 0)
+            @if (StipulationRules.Escalation(stipulation, FeudReached, title is not null) < 0)
             {
                 <div class="notice notice--warn mt">
                     <strong>The story has not got there.</strong>
-                    @StipulationRules.Label(stipulation) wants a level @StipulationRules.DemandsLevel(stipulation)
+                    @StipulationRules.Label(stipulation) wants a level @StipulationRules.DemandsLevel(stipulation, title is not null)
                     rivalry and this one is level @PendingLevel. A stipulation nobody earned tells the room
                     the promotion has run out of ideas — it is worth
                     <strong>@Shown.Whole(StipulationStakes * 10) crowd energy</strong>, which is worse
@@ -730,6 +744,10 @@
             <div class="expect__wants">@BriefCritique.Name(Promised.Wants)</div>
             <div class="expect__reading">@MatchExpectation.Say(Promised)</div>
         </div>
+        @if (SidesComplete)
+        {
+            <div class="mt"><StoryFits Setting="TraitSetting" Feud="feud ?? existingFeud" Picked="brief.Story" OnPick="PickStory" /></div>
+        }
     </div>
 
     @* One tap for the common cases. These are the old structure list, kept by name, and
@@ -1488,7 +1506,7 @@
         State.Career is { } career ? career.Stipulations.DaysSince(stip, PricedOn) : null;
 
     private double StipulationStakes =>
-        StipulationRules.StakesBonus(stipulation, FeudReached, DaysSince(stipulation));
+        StipulationRules.StakesBonus(stipulation, FeudReached, DaysSince(stipulation), title is not null);
 
     private string FreshnessLabel(Stipulation stip)
     {
@@ -1506,8 +1524,8 @@
 
     /// <summary>Anybody in this match who is hurt on the night it happens.</summary>
     private List<(Wrestler W, string Note)> Unavailable =>
-        Chosen.Where(w => w.Injury?.KeepsOut(BookingDay) == true)
-              .Select(w => (w, w.Injury!.Reason(BookingDay)))
+        Chosen.Where(w => w.CannotWork(BookingDay))
+              .Select(w => (w, w.IsAway(BookingDay) ? Career.AwayNote(w) : w.Injury!.Reason(BookingDay)))
               .ToList();
 
     /// <summary>
@@ -1634,6 +1652,7 @@
     /// <summary>The booker declaring that this match ends the story. See MatchPlan.IsBlowOff.</summary>
     private bool isBlowOff;
     private bool handshake;
+    private bool loserLeaves;
     private RivalryTheme declaredTheme = RivalryTheme.Grudge;
 
     /// <summary>
@@ -1669,7 +1688,8 @@
         {
             CameOutAhead = Members(brief.WinningSide).FirstOrDefault(),
             Settled      = beats.LastOrDefault(b => b.IsFinish) is not { } finish || StipulationRules.SettlesAFeud(stipulation, finish.Type),
-            Final        = isBlowOff
+            Final        = isBlowOff,
+            Rules        = stipulation
         });
     private bool AlreadyConcluded =>
         feudChoice == FeudChoice.UseExisting && existingFeud is { Concluded: true };
@@ -1967,6 +1987,14 @@
         WriteTheMatch(reroll: false);
     }
 
+    /// <summary>One tap on a kind of match: the same as choosing it in the brief.</summary>
+    private void PickStory(MatchStory story)
+    {
+        brief.Story = story;
+        if (beatsEdited) briefStale = true;
+        else WriteTheMatch(reroll: false);
+    }
+
     private void WriteTheMatch() => WriteTheMatch(reroll: true);
 
     /// <summary>
@@ -1981,6 +2009,10 @@
         if (!SidesComplete) return;
 
         if (reroll) brief.Draft++;
+
+        // Rules that decide the length or the finish decide them here, so a legal match is written.
+        if (stipulation == Stipulation.IronMan && brief.Length < MatchScale.BigMatch) brief.Length = MatchScale.BigMatch;
+        if (stipulation is Stipulation.IQuit or Stipulation.Submission) brief.Finish = FinishKind.Submission;
 
         written        = BriefDirector.Write(brief, BriefSides);
         beats          = written.Beats.Select(b => b.Clone()).ToList();
@@ -2247,7 +2279,7 @@
             // a Back-and-change to another whose feud was already settled — the toggle is
             // hidden in that state, so Finish() produced "has already been blown off" with
             // no control on screen to clear it.
-            isBlowOff    = handshake = false;
+            isBlowOff    = handshake = loserLeaves = false;
             declaredTheme = existingFeud?.Theme ?? RivalryTheme.Grudge;
             feudChoice = existingFeud is not null && existingFeud.Intensity > FeudIntensity.None
                 ? FeudChoice.UseExisting
@@ -2622,6 +2654,7 @@
             Stipulation  = stipulation,
             IsBlowOff    = isBlowOff && feudChoice != FeudChoice.None,
             Handshake    = handshake && isBlowOff && feudChoice != FeudChoice.None,
+            LoserLeaves  = loserLeaves && isBlowOff && feudChoice != FeudChoice.None && !IsMultiMan,
             // Every live story among the people in the ring, not only the billed one. In a
             // three-way the rivalry that decides the finish is often between two people who
             // are both about to lose to the third, and the spite-break beats read it from

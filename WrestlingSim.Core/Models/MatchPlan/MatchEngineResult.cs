@@ -144,6 +144,9 @@ namespace WrestlingSim.Models.MatchPlan
         /// <summary>The gimmick this was worked under.</summary>
         public Stipulation Stipulation { get; init; } = Stipulation.None;
 
+        /// <summary>The score of an iron man match, winner first. Null for anything else.</summary>
+        public (int Won, int Lost)? Falls { get; init; }
+
         /// <summary>
         /// What the crowd came for, derived rather than declared, or null when the plan was
         /// built by hand and so promised nothing.

@@ -373,14 +373,8 @@ else
 
                     <div class="quickbook__row">
                         <span class="quickbook__key">What it is about</span>
-                        <div class="chips">
-                            @foreach (var story in Enum.GetValues<MatchStory>())
-                            {
-                                var pick = story;
-                                <button class="chip @(BriefOf(booking).Story == pick ? "is-active" : "")"
-                                        @onclick="() => SetStory(booking, pick)">@StoryLabel(pick)</button>
-                            }
-                        </div>
+                        <StoryFits Setting="Traits.SettingOf(booking.Plan, show.Type, show.Date)" Feud="State.FeudBook.Find(booking.Plan.SideA.Members, booking.Plan.SideB.Members)"
+                                   Picked="BriefOf(booking).Story" OnPick="s => SetStory(booking, s)" />
                     </div>
 
                     <div class="quickbook__row">
@@ -490,7 +484,7 @@ else
                         {
                             <span class="badge badge--sm @g.NaturalAlignment.Badge()">@g.NaturalAlignment.Label()</span>
                         }
-                        @if (career.Unavailable(who) is { } why)
+                        @if (career.Unavailable(who, show.Date) is { } why)
                         {
                             <span class="badge badge--sm badge--heel">@why</span>
                         }
@@ -842,7 +836,7 @@ else
     private static void Recast(BookedMatch match)
     {
         match.Plan.Feuds.Clear();
-        match.Plan.IsBlowOff = match.Plan.Handshake = false;
+        match.Plan.IsBlowOff = match.Plan.Handshake = match.Plan.LoserLeaves = false;
         if (match.Plan.TitleAtStake is { IsVacant: false } belt && !belt.Champions.All(match.Plan.AllParticipants.Contains))
             match.Plan.TitleAtStake = null;
     }
@@ -856,7 +850,7 @@ else
         var plan = match.Plan;
         plan.Feuds.Clear();
         if (State.FeudBook.Find(plan.SideA.Members, plan.SideB.Members) is { Level: > 0 } theirs) plan.Feuds.Add(theirs);
-        else plan.IsBlowOff = plan.Handshake = false;
+        else plan.IsBlowOff = plan.Handshake = plan.LoserLeaves = false;
         foreach (var other in State.FeudBook.Among(plan.AllParticipants.ToList()))
             if (!plan.Feuds.Contains(other)) plan.Feuds.Add(other);
     }
@@ -930,13 +924,19 @@ else
 
     private async Task SetWinner(BookedMatch m, int side) { BriefOf(m).WinningSide = side; await Rewrite(m); }
     private async Task SetStory(BookedMatch m, MatchStory s) { BriefOf(m).Story = s; await Rewrite(m); }
-    private async Task SetLength(BookedMatch m, MatchScale l) { BriefOf(m).Length = l; await Rewrite(m); }
+    private async Task SetLength(BookedMatch m, MatchScale l) { BriefOf(m).Length = l; KeepIronManLong(m); await Rewrite(m); }
     private async Task SetFinish(BookedMatch m, FinishKind f) 
     {
         BriefOf(m).Finish = f;
         var beat = BriefDirector.Write(BriefOf(m), m.Plan.Sides).Beats.Last(b => b.IsFinish).Type;
         if (!StipulationRules.Allows(m.Plan.Stipulation, beat)) m.Plan.Stipulation = Stipulation.None;
         await Rewrite(m);
+    }
+
+    /// <summary>An iron man match has a least length, so a shorter one is an ordinary match.</summary>
+    private static void KeepIronManLong(BookedMatch m)
+    {
+        if (m.Plan.Stipulation == Stipulation.IronMan && BriefOf(m).Length < MatchScale.BigMatch) m.Plan.Stipulation = Stipulation.None;
     }
 
     /// <summary>Re-writes the beats, but only for a match that already had some.</summary>
@@ -957,17 +957,6 @@ else
         match.Plan.Beats.AddRange(BriefDirector.Write(brief, match.Plan.Sides).Beats);
         await Persist();
     }
-
-    private static string StoryLabel(MatchStory story) => story switch
-    {
-        MatchStory.EvenContest         => "An even contest",
-        MatchStory.FaceInPeril         => "Somebody in peril",
-        MatchStory.Grudge              => "A grudge",
-        MatchStory.TechnicalExhibition => "Mat wrestling",
-        MatchStory.DavidAndGoliath     => "David and Goliath",
-        MatchStory.Spectacle           => "Spectacle",
-        _                              => "A showcase"
-    };
 
     private static string ScaleLabel(MatchScale scale) => scale switch
     {

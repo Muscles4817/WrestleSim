@@ -115,7 +115,7 @@ namespace WrestlingSim.Engine
             var people = roster
                 .Select(c => career.FindWrestler(c.WrestlerId))
                 .OfType<Wrestler>()
-                .Where(w => !w.IsInjured(today) && career.NonCompeteOf(w) is null
+                .Where(w => !w.CannotWork(today) && career.NonCompeteOf(w) is null
                          && (assume?.Contains(w.Id) == true
                              || (!career.IsGuaranteed(w) && (HolderOf(career, w) is not { } holder || holder == rival))))
                 .ToList();

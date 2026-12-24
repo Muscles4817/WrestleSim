@@ -30,7 +30,7 @@ namespace WrestlingSim.Engine
             [Trait.StageFright]      = new("Stage Fright", "Worse on premium events and in title matches.", false),
             [Trait.Workhorse]        = new("Workhorse", "Better on ordinary weekly shows.", true),
             [Trait.PhonesItIn]       = new("Phones It In", "Worse on ordinary weekly shows.", false),
-            [Trait.RingGeneral]      = new("Ring General", "Improves any match, and guides an opponent who needs it.", true),
+            [Trait.RingGeneral]      = new("Ring General", "Improves any match, an iron man match most, and guides an opponent who needs it.", true),
             [Trait.NeedsAGuide]      = new("Needs a Guide", "Struggles unless the opponent is a Ring General.", false),
             [Trait.PlaysTheCrowd]    = new("Plays the Crowd", "Lifts the crowd in every match.", true),
             [Trait.CrowdKiller]      = new("Crowd Killer", "Loses the crowd in every match.", false),
@@ -38,16 +38,16 @@ namespace WrestlingSim.Engine
             [Trait.NoSeller]         = new("No-Seller", "Hurts any match except one they dominate.", false),
             [Trait.SafeHands]        = new("Safe Hands", "Opponents are hurt less often.", true),
             [Trait.Reckless]         = new("Reckless", "Opponents are hurt more often.", false),
-            [Trait.Fearless]         = new("Fearless", "Better in spotfests and gimmick matches. Gets hurt more often.", true),
-            [Trait.PlaysItSafe]      = new("Plays It Safe", "Worse in spotfests and gimmick matches. Gets hurt less often.", false),
+            [Trait.Fearless]         = new("Fearless", "Better in spotfests and violent matches. Gets hurt more often.", true),
+            [Trait.PlaysItSafe]      = new("Plays It Safe", "Worse in spotfests and violent matches. Gets hurt less often.", false),
             [Trait.HitsForReal]      = new("Hits for Real", "Great against the tough, poor against the delicate. Hurts people.", true),
             [Trait.PullsPunches]     = new("Pulls Punches", "Offence looks light. Opponents are hurt less often.", false),
-            [Trait.HardAsNails]      = new("Hard as Nails", "Thrives on a hard hitter and in gimmick matches.", true),
-            [Trait.Delicate]         = new("Delicate", "Dislikes hard hitters and gimmick matches.", false),
+            [Trait.HardAsNails]      = new("Hard as Nails", "Thrives on a hard hitter and in violent matches.", true),
+            [Trait.Delicate]         = new("Delicate", "Dislikes hard hitters and violent matches.", false),
             [Trait.TagTeamExpert]    = new("Tag Team Expert", "Better in tag matches.", true),
             [Trait.LoneWolf]         = new("Lone Wolf", "Worse in tag matches.", false),
-            [Trait.GimmickMatchStar] = new("Gimmick Match Star", "Better in cages, no-DQ and other gimmick matches.", true),
-            [Trait.OldSchool]        = new("Old School", "Worse in gimmick matches.", false),
+            [Trait.GimmickMatchStar] = new("Gimmick Match Star", "Better in any gimmick match, from a cage to a submission match.", true),
+            [Trait.OldSchool]        = new("Old School", "Worse in violent matches such as cages, tables and ladders.", false),
             [Trait.Natural]          = new("Natural", "Improves quickly.", true),
             [Trait.SlowBurn]         = new("Slow Burn", "Improves slowly.", false),
             [Trait.IronBody]         = new("Iron Body", "Gets hurt less often.", true),
@@ -85,18 +85,18 @@ namespace WrestlingSim.Engine
             [Trait.KillerFinish]     = new("Killer Finish", "Winning clean gets a bigger reaction and does more for them.", true),
             [Trait.OneOfAKind]       = new("One of a Kind", "Moves like nobody else. Rematches stay fresher, and a great match raises them even when they lose.", true),
 
-            [Trait.CrowdPopper]      = new("Crowd Popper", "Four-star high flyer: better in a spotfest.", true),
-            [Trait.ShowStealer]      = new("Show Stealer", "Five-star high flyer: much better in a spotfest.", true),
-            [Trait.Unstoppable]      = new("Unstoppable", "Four-star powerhouse: better in a squash or as David or Goliath.", true),
-            [Trait.GiantSlayer]      = new("Giant Slayer", "Five-star powerhouse: much better in a squash or as David or Goliath.", true),
-            [Trait.FightsAnywhere]   = new("Fights Anywhere", "Four-star brawler: better in a grudge or a gimmick match.", true),
-            [Trait.WarMachine]       = new("War Machine", "Five-star brawler: much better in a grudge or a gimmick match.", true),
+            [Trait.CrowdPopper]      = new("Crowd Popper", "Four-star high flyer: better in a spotfest or a ladder match.", true),
+            [Trait.ShowStealer]      = new("Show Stealer", "Five-star high flyer: much better in a spotfest or a ladder match.", true),
+            [Trait.Unstoppable]      = new("Unstoppable", "Four-star powerhouse: better in a squash, a tables match, or as David or Goliath.", true),
+            [Trait.GiantSlayer]      = new("Giant Slayer", "Five-star powerhouse: much better in a squash, a tables match, or as David or Goliath.", true),
+            [Trait.FightsAnywhere]   = new("Fights Anywhere", "Four-star brawler: better in a grudge or a violent match.", true),
+            [Trait.WarMachine]       = new("War Machine", "Five-star brawler: much better in a grudge or a violent match.", true),
             [Trait.KnockoutPower]    = new("Knockout Power", "Four-star striker: better in a grudge or an even contest.", true),
             [Trait.StrikeClinic]     = new("Strike Clinic", "Five-star striker: much better in a grudge or an even contest.", true),
-            [Trait.GroundsAnyone]    = new("Grounds Anyone", "Four-star grappler: better in an even contest or a technical classic.", true),
-            [Trait.SuplexMachine]    = new("Suplex Machine", "Five-star grappler: much better in an even contest or a technical classic.", true),
-            [Trait.LimbTargeter]     = new("Limb Targeter", "Four-star technician: better in a technical classic or an I Quit match.", true),
-            [Trait.SubmissionMaster] = new("Submission Master", "Five-star technician: much better in a technical classic or an I Quit match.", true),
+            [Trait.GroundsAnyone]    = new("Grounds Anyone", "Four-star grappler: better in an even contest, a technical classic, or a submission or iron man match.", true),
+            [Trait.SuplexMachine]    = new("Suplex Machine", "Five-star grappler: much better in an even contest, a technical classic, or a submission or iron man match.", true),
+            [Trait.LimbTargeter]     = new("Limb Targeter", "Four-star technician: better in a technical classic, a submission match or an I Quit match.", true),
+            [Trait.SubmissionMaster] = new("Submission Master", "Five-star technician: much better in a technical classic, a submission match or an I Quit match.", true),
         };
 
         public static Info Of(Trait t) => Catalogue[t];
@@ -182,6 +182,9 @@ namespace WrestlingSim.Engine
         {
             public bool Tag => Sides.Any(s => s.Members.Count > 1);
             public bool Gimmick => Stipulation != Stipulation.None;
+            /// <summary>Weapons, cages, tables and ladders. Not a submission or iron man match.</summary>
+            public bool Rough => StipulationRules.IsRough(Stipulation);
+            public bool Holds => Stipulation is Stipulation.IQuit or Stipulation.Submission;
             public bool Big => ForTitle || Show == ShowType.PremiumEvent;
             public bool Ordinary => !ForTitle && Show is ShowType.Television or ShowType.HouseShow;
         }
@@ -257,6 +260,7 @@ namespace WrestlingSim.Engine
                 Trait.PhonesItIn when s.Ordinary    => (-3.5, "coasts on an ordinary night"),
 
                 Trait.RingGeneral when Against(Trait.NeedsAGuide) => (3, "talks the opponent through it"),
+                Trait.RingGeneral when s.Stipulation == Stipulation.IronMan => (3, "paces a long match better than anybody"),
                 Trait.RingGeneral                   => (1, "holds the match together"),
                 Trait.NeedsAGuide when Against(Trait.RingGeneral) => null,
                 Trait.NeedsAGuide                   => (-3, "has nobody in there to guide them"),
@@ -268,19 +272,19 @@ namespace WrestlingSim.Engine
                                                     => (3.5, "makes the beating look real"),
                 Trait.NoSeller when !dominating     => (-3, "will not sell for the opponent"),
 
-                Trait.Fearless when s.Gimmick || Story(MatchStory.Spectacle) => (3, "will try anything"),
-                Trait.PlaysItSafe when s.Gimmick || Story(MatchStory.Spectacle) => (-2.5, "holds back in a match that needs risks"),
+                Trait.Fearless when s.Rough || Story(MatchStory.Spectacle) => (3, "will try anything"),
+                Trait.PlaysItSafe when s.Rough || Story(MatchStory.Spectacle) => (-2.5, "holds back in a match that needs risks"),
 
                 Trait.HitsForReal when Against(Trait.HardAsNails) => (3, "is hitting somebody who hits back"),
                 Trait.HitsForReal when Against(Trait.Delicate)    => (-4, "is too rough for this opponent"),
                 Trait.PullsPunches                  => (-1.5, "throws light offence"),
-                Trait.HardAsNails when s.Gimmick    => (2, "is made for this kind of match"),
-                Trait.Delicate when s.Gimmick       => (-2.5, "does not want to be in this kind of match"),
+                Trait.HardAsNails when s.Rough    => (2, "is made for this kind of match"),
+                Trait.Delicate when s.Rough       => (-2.5, "does not want to be in this kind of match"),
 
                 Trait.TagTeamExpert when s.Tag      => (3, "knows how a tag match works"),
                 Trait.LoneWolf when s.Tag           => (-3, "does not work well with a partner"),
                 Trait.GimmickMatchStar when s.Gimmick => (4, "is at their best in a gimmick match"),
-                Trait.OldSchool when s.Gimmick      => (-3, "is out of place in a gimmick match"),
+                Trait.OldSchool when s.Rough      => (-3, "is out of place in a gimmick match"),
 
                 Trait.Storyteller when s.Feud >= FeudIntensity.Building => (3, "brings the rivalry into the match"),
                 Trait.OffScript when s.Feud >= FeudIntensity.Building   => (-3, "forgets there is a rivalry"),
@@ -307,18 +311,18 @@ namespace WrestlingSim.Engine
                 Trait.OneOfAKind when s.Big         => (3.5, "gives them something they will remember"),
                 Trait.OneOfAKind                    => (1.5, "moves like nobody else"),
 
-                Trait.CrowdPopper when Story(MatchStory.Spectacle)  => (2, "suits a spotfest"),
-                Trait.ShowStealer when Story(MatchStory.Spectacle)  => (4, "owns a spotfest"),
-                Trait.Unstoppable when dominating || Story(MatchStory.DavidAndGoliath) => (2, "suits a one-sided fight"),
-                Trait.GiantSlayer when dominating || Story(MatchStory.DavidAndGoliath) => (4, "owns a one-sided fight"),
-                Trait.FightsAnywhere when s.Gimmick || Story(MatchStory.Grudge) => (2, "suits a fight like this"),
-                Trait.WarMachine when s.Gimmick || Story(MatchStory.Grudge)     => (4, "owns a fight like this"),
+                Trait.CrowdPopper when Story(MatchStory.Spectacle) || s.Stipulation == Stipulation.Ladder => (2, "suits a match with this much flying"),
+                Trait.ShowStealer when Story(MatchStory.Spectacle) || s.Stipulation == Stipulation.Ladder => (4, "owns a match with this much flying"),
+                Trait.Unstoppable when dominating || s.Stipulation == Stipulation.Tables || Story(MatchStory.DavidAndGoliath) => (2, "suits a one-sided fight"),
+                Trait.GiantSlayer when dominating || s.Stipulation == Stipulation.Tables || Story(MatchStory.DavidAndGoliath) => (4, "owns a one-sided fight"),
+                Trait.FightsAnywhere when s.Rough || Story(MatchStory.Grudge) => (2, "suits a fight like this"),
+                Trait.WarMachine when s.Rough || Story(MatchStory.Grudge)     => (4, "owns a fight like this"),
                 Trait.KnockoutPower when Story(MatchStory.Grudge, MatchStory.EvenContest) => (1.5, "always has a knockout in hand"),
                 Trait.StrikeClinic when Story(MatchStory.Grudge, MatchStory.EvenContest)  => (3, "puts on a striking clinic"),
-                Trait.GroundsAnyone when Story(MatchStory.TechnicalExhibition, MatchStory.EvenContest) => (1.5, "can ground anybody"),
-                Trait.SuplexMachine when Story(MatchStory.TechnicalExhibition, MatchStory.EvenContest) => (3, "can throw anybody"),
-                Trait.LimbTargeter when s.Stipulation == Stipulation.IQuit || Story(MatchStory.TechnicalExhibition) => (2, "picks a limb and works it"),
-                Trait.SubmissionMaster when s.Stipulation == Stipulation.IQuit || Story(MatchStory.TechnicalExhibition) => (4, "is a master of this kind of match"),
+                Trait.GroundsAnyone when s.Stipulation is Stipulation.Submission or Stipulation.IronMan || Story(MatchStory.TechnicalExhibition, MatchStory.EvenContest) => (1.5, "can ground anybody"),
+                Trait.SuplexMachine when s.Stipulation is Stipulation.Submission or Stipulation.IronMan || Story(MatchStory.TechnicalExhibition, MatchStory.EvenContest) => (3, "can throw anybody"),
+                Trait.LimbTargeter when s.Holds || Story(MatchStory.TechnicalExhibition) => (2, "picks a limb and works it"),
+                Trait.SubmissionMaster when s.Holds || Story(MatchStory.TechnicalExhibition) => (4, "is a master of this kind of match"),
                 _ => null
             };
         }
