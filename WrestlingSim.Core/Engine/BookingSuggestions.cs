@@ -101,6 +101,8 @@ namespace WrestlingSim.Engine
             if (w.Injury is { } injury && injury.KeepsOut(date))
                 return $"unavailable — {injury.Reason(date)}";
 
+            if (w.IsAway(date)) return $"unavailable — {Career.AwayNote(w)}";
+
             if (w.IsTouring(date))
                 return $"out on the road until {w.TouringUntil!.Value:d MMM}";
 

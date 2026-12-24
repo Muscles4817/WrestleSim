@@ -220,6 +220,8 @@ namespace WrestlingSim.Persistence
         public Models.World.BookingDirection? Direction { get; set; }
         public double[]? QuietBest { get; set; }
         public List<string>? QuietHeadliners { get; set; }
+        /// <summary>When it last ran each gimmick match. Absent reads as never.</summary>
+        public List<StipulationUseDto>? Stipulations { get; set; }
         public double? Competence { get; set; }
     }
 
@@ -518,6 +520,9 @@ namespace WrestlingSim.Persistence
         /// <summary>Out on the road until this date, or absent for somebody at home.</summary>
         public string? TouringUntil { get; set; }
 
+        /// <summary>Gone after a loser-leaves match until this date, or absent.</summary>
+        public string? AwayUntil { get; set; }
+
         /// <summary>
         /// The two ring-condition meters. Absent from saves written before they existed,
         /// which read back as a fresh, sharp roster — the state a new career starts in, so
@@ -812,6 +817,7 @@ namespace WrestlingSim.Persistence
         /// </summary>
         public bool IsBlowOff { get; set; }
         public bool Handshake { get; set; }
+        public bool LoserLeaves { get; set; }
 
         // ── Segment ──────────────────────────────────────────────────────────
         public string? SegmentName { get; set; }

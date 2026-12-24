@@ -256,7 +256,19 @@ namespace WrestlingSim.Engine
             // Everyone who worked the show was seen tonight. Absence is measured from here,
             // so this has to happen for every appearance, not just the ones that won.
             foreach (var wrestler in show.Card.SelectMany(i => i.Wrestlers).Distinct())
+            {
                 wrestler.LastAppearance = showDate;
+
+                // Back from losing a loser-leaves match: the other half of what that ending buys.
+                if (wrestler.AwayUntil is { } away && showDate >= away)
+                {
+                    wrestler.AwayUntil = null;
+                    var back = new StatusChange(wrestler, HeatEconomy.DampenGain(wrestler, Rivalries.ComebackPop), 12,
+                        $"{wrestler.RingName} is back, and the crowd missed them.");
+                    HeatEconomy.Apply(back);
+                    result.StatusChanges.Add(back);
+                }
+            }
 
             // Everything that was not a match worked beat by beat: talking is presence, and a
             // rumble or a draw is a match in their own style.
@@ -691,6 +703,16 @@ namespace WrestlingSim.Engine
                 HeatEconomy.Apply(change);
                 if (change.IsMeaningful) showResult.StatusChanges.Add(change);
             }
+
+            if (engineResult.Falls is { } falls)
+                itemResult.Notes.Add($"Final score: {engineResult.Winner.RingName} {falls.Won}, {engineResult.Loser.RingName} {falls.Lost}.");
+
+            if (match.Plan is { IsBlowOff: true, LoserLeaves: true } && weight != FinishWeight.Protected)
+                foreach (var w in losers)
+                {
+                    w.AwayUntil = showDate.AddDays(Rivalries.AwayDays);
+                    itemResult.Notes.Add($"{w.RingName} has to leave. You cannot book them until {w.AwayUntil:d MMM}.");
+                }
 
             // In a multi-man match sides A and B are not "the two sides" — they are the
             // first two listed, and everybody in there wrestled everybody. Recording only

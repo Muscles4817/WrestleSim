@@ -112,6 +112,7 @@ namespace WrestlingSim.Persistence
                     Momentum       = w.Momentum,
                     LastAppearance = w.LastAppearance is { } seen ? Iso(seen) : null,
                     TouringUntil   = w.TouringUntil is { } road ? Iso(road) : null,
+                    AwayUntil      = w.AwayUntil is { } gone ? Iso(gone) : null,
                     Fatigue        = w.Fatigue,
                     Sharpness      = w.Sharpness,
                     Injury         = ToDto(w.Injury),
@@ -161,6 +162,8 @@ namespace WrestlingSim.Persistence
                 Direction   = r.Direction,
                 QuietBest   = r.QuietBest,
                 QuietHeadliners = r.QuietHeadliners,
+                Stipulations = r.Stipulations.LastUsed.Count == 0 ? null : r.Stipulations.LastUsed.OrderBy(kv => kv.Key)
+                    .Select(kv => new StipulationUseDto { Stipulation = kv.Key, LastUsed = kv.Value }).ToList(),
                 Competence  = r.Competence,
                 QuietSince  = r.QuietSince is { } q ? Iso(q) : null,
                 Decisions   = r.Decisions.Select(d => new RivalDecisionDto
@@ -326,6 +329,7 @@ namespace WrestlingSim.Persistence
                 TitleId        = m.Plan.TitleAtStake?.Id,
                 IsBlowOff      = m.Plan.IsBlowOff,
                 Handshake      = m.Plan.Handshake,
+                LoserLeaves    = m.Plan.LoserLeaves,
                 Beats = m.Plan.Beats.Select(b => new BeatDto
                 {
                     Type          = b.Type,
@@ -566,6 +570,8 @@ namespace WrestlingSim.Persistence
                         ? road
                         : null;
 
+                w.AwayUntil = string.IsNullOrEmpty(state.AwayUntil) ? null : ParseDate(state.AwayUntil);
+
                 w.Fatigue   = Math.Clamp(state.Fatigue, 0, 100);
                 w.Sharpness = Math.Clamp(state.Sharpness, 0, 100);
 
@@ -685,6 +691,7 @@ namespace WrestlingSim.Persistence
                 // until its next show fills them.
                 foreach (var (r, rival) in rivals.Zip(career.Rivals))
                 {
+                    foreach (var use in r.Stipulations ?? []) rival.Stipulations.Restore(use.Stipulation, use.LastUsed);
                     if (r.Audience is { } theirs) rival.Audience = FromDto(theirs, byId);
                     if (r.Feuds is { } feuds) RestoreFeuds(rival.Feuds, feuds, byId, career.CurrentDate);
                     if (r.Titles is { Count: > 0 } belts) RestoreTitles(rival.Titles, belts, byId);
@@ -1333,6 +1340,7 @@ namespace WrestlingSim.Persistence
                     TitleAtStake = dto.TitleId is null ? null : titles.Find(dto.TitleId),
                     IsBlowOff    = dto.IsBlowOff,
                     Handshake    = dto.Handshake,
+                    LoserLeaves  = dto.LoserLeaves,
                     Beats = dto.Beats.Select(x => new MatchBeat
                     {
                         Type      = x.Type,

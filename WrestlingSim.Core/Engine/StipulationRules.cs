@@ -73,7 +73,15 @@ namespace WrestlingSim.Engine
                     finish is BeatType.FinishClean or BeatType.FinishSuperFinisher,
 
                 // The only rung that names a way to win instead of removing several.
-                Stipulation.IQuit => finish == BeatType.FinishSubmission,
+                Stipulation.IQuit or Stipulation.Submission => finish == BeatType.FinishSubmission,
+
+                // Nobody is pinned, so there is nothing to roll up and nobody to tap. A friend
+                // can still tip the ladder.
+                Stipulation.Tables or Stipulation.Ladder =>
+                    finish is BeatType.FinishClean or BeatType.FinishSuperFinisher or BeatType.FinishInterference,
+
+                // The last fall can come any way a fall can, a flash pin included.
+                Stipulation.IronMan => finish != BeatType.FinishInterference,
 
                 _ => true
             };
@@ -132,8 +140,14 @@ namespace WrestlingSim.Engine
         /// hidden so that the day a real escalation level exists, there is one function to
         /// move it to.
         /// </summary>
-        public static FeudIntensity Demands(Stipulation stipulation) => stipulation switch
+        /// <param name="forTitle">
+        /// A belt is on the line. A ladder needs something hanging from it and an iron man match
+        /// needs something worth an hour, so a title is half the reason for either.
+        /// </param>
+        public static FeudIntensity Demands(Stipulation stipulation, bool forTitle = false) => stipulation switch
         {
+            Stipulation.Ladder or Stipulation.IronMan => forTitle ? FeudIntensity.Building : FeudIntensity.Hot,
+            Stipulation.Submission or Stipulation.Tables => FeudIntensity.Building,
             Stipulation.NoDisqualification => FeudIntensity.Building,
             Stipulation.SteelCage          => FeudIntensity.Hot,
             Stipulation.LastManStanding    => FeudIntensity.Hot,
@@ -142,7 +156,8 @@ namespace WrestlingSim.Engine
         };
 
         /// <summary>The same thing as the level a player sees.</summary>
-        public static int DemandsLevel(Stipulation stipulation) => Models.MatchPlan.Feud.LevelFor(Models.MatchPlan.Feud.HeatFor(Demands(stipulation)));
+        public static int DemandsLevel(Stipulation stipulation, bool forTitle = false) =>
+            Models.MatchPlan.Feud.LevelFor(Models.MatchPlan.Feud.HeatFor(Demands(stipulation, forTitle)));
 
         /// <summary>
         /// Whether the story earned this, from −1 (absurd) to +1 (earned).
@@ -152,11 +167,11 @@ namespace WrestlingSim.Engine
         /// already paying out through <see cref="Models.MatchPlan.Feud.StartingEnergyBonus"/>.
         /// What is graded here is only the gap on the wrong side of it.
         /// </summary>
-        public static double Escalation(Stipulation stipulation, FeudIntensity reached)
+        public static double Escalation(Stipulation stipulation, FeudIntensity reached, bool forTitle = false)
         {
             if (stipulation == Stipulation.None) return 0.0;
 
-            int gap = (int)reached - (int)Demands(stipulation);
+            int gap = (int)reached - (int)Demands(stipulation, forTitle);
             if (gap >= 0) return 1.0;
 
             return gap switch
@@ -198,6 +213,10 @@ namespace WrestlingSim.Engine
         private static double TopBonus(Stipulation stipulation) => stipulation switch
         {
             Stipulation.NoDisqualification => 7.0,
+            Stipulation.Submission         => 7.0,
+            Stipulation.Tables             => 8.0,
+            Stipulation.Ladder             => 12.0,
+            Stipulation.IronMan            => 12.0,
             Stipulation.SteelCage          => 11.0,
             Stipulation.LastManStanding    => 12.0,
             Stipulation.IQuit              => 15.0,
@@ -216,11 +235,11 @@ namespace WrestlingSim.Engine
         /// bad one good.
         /// </summary>
         public static double StakesBonus(Stipulation stipulation, FeudIntensity reached,
-                                         int? daysSinceLastUse)
+                                         int? daysSinceLastUse, bool forTitle = false)
         {
             if (stipulation == Stipulation.None) return 0.0;
 
-            double earned = Escalation(stipulation, reached);
+            double earned = Escalation(stipulation, reached, forTitle);
             double top    = TopBonus(stipulation);
 
             return earned >= 0
@@ -228,7 +247,105 @@ namespace WrestlingSim.Engine
                 : top * earned;
         }
 
+        // ── What kind of match it is ─────────────────────────────────────────
+
+        /// <summary>A fight. Submission and Iron Man are contests with a rule added.</summary>
+        public static bool IsRough(Stipulation stipulation) =>
+            stipulation is not (Stipulation.None or Stipulation.Submission or Stipulation.IronMan);
+
+        /// <summary>The shortest match that still reads as an iron man match, in minutes.</summary>
+        public const int IronManMinutes = 20;
+
+        /// <summary>
+        /// How much likelier anybody is to be hurt than under the rules. Doc 15 §3.1 has hardcore
+        /// work at 1.5 to 2.5 times; ladders and tables are the top of that range here.
+        /// </summary>
+        public static double Danger(Stipulation stipulation) => stipulation switch
+        {
+            Stipulation.Ladder             => 1.9,
+            Stipulation.Tables             => 1.6,
+            Stipulation.LastManStanding    => 1.4,
+            Stipulation.SteelCage          => 1.3,
+            Stipulation.NoDisqualification => 1.2,
+            Stipulation.IQuit              => 1.2,
+            Stipulation.IronMan            => 1.1,
+            _                              => 1.0
+        };
+
+        /// <summary>
+        /// The falls in an iron man match, winner first. A fall about every seven minutes, always
+        /// by one unless the winner was booked to run away with it.
+        /// </summary>
+        public static (int Won, int Lost) IronManScore(int minutes, bool oneSided)
+        {
+            int falls = Math.Max(3, minutes / 7);
+            if (oneSided) return (falls - 1, 1);
+            if (falls % 2 == 0) falls++;
+            return (falls / 2 + 1, falls / 2);
+        }
+
+        /// <summary>
+        /// What the announcers say when somebody nearly loses, under rules with no pinfall to
+        /// count. Null where the ordinary words are right.
+        /// </summary>
+        public static string? NearlyLine(Stipulation stipulation, string on, string off, string? prize, int turn)
+        {
+            string[]? lines = stipulation switch
+            {
+                Stipulation.Ladder =>
+                [
+                    $"{on} climbs! Fingertips on {prize ?? "the prize"}... and {off} drags them back down!",
+                    $"{on} is at the top of the ladder! {off} tips it over!",
+                ],
+                Stipulation.Tables =>
+                [
+                    $"{on} has {off} laid out on the table... and {off} rolls clear just in time!",
+                    $"{on} goes to put {off} through it! {off} blocks! The table is still standing!",
+                ],
+                Stipulation.Submission =>
+                [
+                    $"{on} has it locked in! {off} is fading... and gets a foot on the ropes!",
+                    $"{off} is going to tap! {off} has to tap! No, they power out of the hold!",
+                ],
+                Stipulation.LastManStanding =>
+                [
+                    $"{off} is down! Seven... eight... nine... {off} is up!",
+                    $"The count reaches nine! {off} is on their feet, only just!",
+                ],
+                Stipulation.IQuit =>
+                [
+                    $"\"Do you quit?\" {off} says no!",
+                    $"{on} holds the microphone to {off}'s face. {off} will not say it!",
+                ],
+                _ => null
+            };
+            return lines?[Math.Abs(turn) % lines.Length];
+        }
+
+        /// <summary>The same for how it ends. Null where the ordinary words are right.</summary>
+        public static string? EndLine(Stipulation stipulation, BeatType finish, string winner, string loser, string move, string? prize)
+        {
+            bool helped = finish == BeatType.FinishInterference;
+            return stipulation switch
+            {
+                Stipulation.Ladder => helped
+                    ? $"Somebody has tipped {loser} off the ladder! {winner} climbs, and takes {prize ?? "the prize"} down!"
+                    : $"{move}, and {loser} is not getting up! {winner} climbs the ladder and pulls down {prize ?? "the prize"}!",
+                Stipulation.Tables => helped
+                    ? $"{loser} never saw them coming! {winner} finishes the job, straight through the table!"
+                    : $"{move}, through the table! {loser} is in the wreckage and {winner} wins!",
+                Stipulation.LastManStanding => $"{move}! The referee counts... eight... nine... TEN! {loser} cannot stand! {winner} wins!",
+                Stipulation.IQuit => $"{loser} has nothing left... \"I quit!\" They said it! {winner} wins!",
+                Stipulation.IronMan => $"The last fall goes to {winner}, and time runs out on {loser}!",
+                _ => null
+            };
+        }
+
         // ── Words for the player ─────────────────────────────────────────────
+
+        /// <summary>"A Ladder match", "An Iron Man match": the rules as the subject of a sentence.</summary>
+        public static string AMatch(Stipulation stipulation) =>
+            $"{(stipulation is Stipulation.IQuit or Stipulation.IronMan ? "An" : "A")} {Label(stipulation)} match";
 
         public static string Label(Stipulation stipulation) => stipulation switch
         {
@@ -236,6 +353,10 @@ namespace WrestlingSim.Engine
             Stipulation.SteelCage          => "Steel Cage",
             Stipulation.LastManStanding    => "Last Man Standing",
             Stipulation.IQuit              => "I Quit",
+            Stipulation.Submission         => "Submission",
+            Stipulation.Tables             => "Tables",
+            Stipulation.Ladder             => "Ladder",
+            Stipulation.IronMan            => "Iron Man",
             _                              => "Under the rules"
         };
 
@@ -246,6 +367,10 @@ namespace WrestlingSim.Engine
             Stipulation.SteelCage          => "Nobody escapes, nobody interferes.",
             Stipulation.LastManStanding    => "Only unconsciousness ends it.",
             Stipulation.IQuit              => "Submission of will, not just body.",
+            Stipulation.Submission         => "Only a tap-out wins.",
+            Stipulation.Tables             => "First through a table loses.",
+            Stipulation.Ladder             => "Climb up and take the prize.",
+            Stipulation.IronMan            => $"Most falls wins. One against one, at least {IronManMinutes} minutes.",
             _                              => ""
         };
     }

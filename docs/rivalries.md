@@ -36,6 +36,10 @@ class Rivalry                 // Feud + Feud.Rivalry.cs, rules in Engine/Rivalri
   premium event, turning the tables from three behind, or giving fans what they want at level 6+.
 - **Freshness** falls 0.6 a day plus 0.06 a level while the rivalry is being shown. Matches use some
   up; new kinds of promo, betrayals and title changes put some back. At 10 or less the level falls.
+- **Gimmick matches have to suit it.** Growth ×1.3 when they do: cage, tables, no DQ, last man
+  standing and I Quit for a grudge or a betrayal; ladder and iron man for a title; iron man and
+  submission for respect; cage and no DQ for a power struggle. A violent one cheapens respect (×0.6).
+  Fans ask for one that suits, by name.
 - **What fans want:** a first match, a rematch, an answer, revenge, a title shot, a gimmick match or
   the final match. Delivering is worth half a level and 20 freshness. While they wait it grows 15%
   faster; after three weeks it wears out 75% faster.
@@ -44,6 +48,10 @@ class Rivalry                 // Feud + Feud.Rivalry.cs, rules in Engine/Rivalri
   lasting reward pays in full on a premium event and 40% on a weekly show.
   A clean win makes the winner, a stolen win gives the loser the sympathy, a handshake lifts both
   and suits respect. Dropping one is free when stale, and costs trust when fans were following it.
+- **Loser leaves** (career only). The final match can be for the right to stay. The loser cannot be
+  booked for eight weeks, is still paid, is not forgotten while gone, and comes back to +2.5
+  popularity (damped as usual). The winner gets 1.25 of the lasting reward and the finish is worth
+  10% more. Below level 6 nobody believes it, and the finish is worth 10% less.
 - **Again.** After six months, old rivals who reached 6 get a head start. Sooner, it starts at 60
   freshness and costs trust.
 - **Respect** promises a contest, not a fight, so an even match suits it.
@@ -63,13 +71,25 @@ their minds. `MostRivalriesStopInTheMiddle_AndATenIsRare` keeps a smaller versio
 The same confrontation every week stopped at 3 for all 80 pairs tried. Before this, 59 of 59 pairs
 reached the top stage on one confrontation a week.
 
+## Bookers
+
+`Engine/StoryBooker.cs`, shared by the rivals and the player's suggested card.
+
+- Two rivalries move on a weekly show, four on a premium event, one on a house show, biggest first.
+- On weekly shows: a promo or an attack that suits the theme and was not just done, or the match when
+  fans ask for a first match, a rematch or revenge. Title shots, gimmick matches and final matches wait
+  for the premium event.
+- A rivalry ends on a premium event from level 5, when fans ask or freshness is under 45. Anything at
+  level 3 or more ends once freshness is under 20.
+- A gimmick match is used when it suits, is earned, and has not been run in the last three months.
+- Nine months of a national world: rivals' finished rivalries peaked at 3 to 10, mostly 3 to 5, with one 10
+  and one 9 between the two television companies.
+
 ## Not built
 
-- A loser-leaves ending. Nothing in the game sends somebody away for a while yet.
-- Ladder, tables, submission and iron man matches as things fans can ask for.
-- Rival promotions grow rivalries by these rules, but do not plan around what fans want, attach a
-  rivalry to a match, or book final matches.
-- The suggested card brings rivalries into its matches but does not choose them for the rivalry.
+- Rival promotions never book loser leaves, and never choose a rivalry's theme. A promotion's
+  monthly forecast does not know which rivalries will be running, so it does not plan signings
+  around them.
 - The upper hand and demands for revenge are for two sides. Three-sided rivalries have the rest.
 - The old console app shows the older stage names.
 - Old saves load with every rivalry at 7 or below, because heat had no ceiling before.

@@ -32,6 +32,9 @@ namespace WrestlingSim.Models.MatchPlan
 
         public bool Injury { get; init; }
 
+        /// <summary>The rules, when it was a gimmick match.</summary>
+        public Stipulation Rules { get; init; } = Stipulation.None;
+
         /// <summary>This was the final match, so the rivalry is about to end on it.</summary>
         public bool Final { get; init; }
     }
@@ -154,7 +157,7 @@ namespace WrestlingSim.Models.MatchPlan
             int handBefore = UpperHand;
 
             // ── What it adds ─────────────────────────────────────────────────
-            double fit    = Rivalries.Fit(themeBefore, step.Kind);
+            double fit    = Rivalries.Fit(themeBefore, step);
             double again  = Rivalries.Repeated(Recent, step.Kind);
             double lopsided = Math.Abs(UpperHand) switch { >= 5 => 0.55, 4 => 0.75, _ => 1.0 };
             double waiting = FansWant is FanDemand.None ? 1.0 : 1.15;
@@ -165,7 +168,7 @@ namespace WrestlingSim.Models.MatchPlan
 
             if (step.Kind != RivalryBeat.Shared && levelBefore >= 2)
             {
-                if (fit < 1) said.Add($"{Rivalries.Name(step.Kind)} cheapens {Rivalries.About(themeBefore)}.");
+                if (fit < 1) said.Add($"{Rivalries.Name(step)} cheapens {Rivalries.About(themeBefore)}.");
                 if (again <= 0.5) said.Add("They have seen this too often lately. Try something different.");
                 if (step.Attention < 0.75) said.Add("It has to share their attention with other rivalries.");
             }
@@ -240,7 +243,7 @@ namespace WrestlingSim.Models.MatchPlan
             }
             if (step.TitleChanged) { Freshen(12); Remember(step, $"The title changed hands{On(step)}", major: true); }
             if (step.Kind == RivalryBeat.GimmickMatch && step.Show == ShowType.PremiumEvent)
-                Remember(step, $"A gimmick match on the big stage{On(step)}", major: true);
+                Remember(step, $"{Rivalries.Name(step)} on the big stage{On(step)}", major: true);
             if (step.Injury) Remember(step, "An injury", major: true);
             if (step.Kind == RivalryBeat.Return) Remember(step, $"A surprise return{On(step)}");
             if (step.Kind == RivalryBeat.NumbersGame) Remember(step, $"A gang attack{On(step)}");

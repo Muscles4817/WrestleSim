@@ -585,6 +585,18 @@ public class GameState
         Notify();
     }
 
+    /// <summary>
+    /// The rivalry the booker asked to put on the show being opened. The show screen turns it
+    /// into a match and clears it.
+    /// </summary>
+    public WrestlingSim.Models.MatchPlan.Feud? RivalryToBook { get; set; }
+
+    public void BookRivalry(WrestlingSim.Models.MatchPlan.Feud feud, ScheduledShow show)
+    {
+        RivalryToBook = feud;
+        OpenShow(show);
+    }
+
     public async Task ScheduleShowAsync(string name, DateOnly date, ShowType type, string venue = "")
     {
         if (Career == null) return;

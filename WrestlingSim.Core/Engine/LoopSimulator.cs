@@ -80,7 +80,7 @@ namespace WrestlingSim.Engine
                 for (int night = 1; night <= nights; night++)
                 {
                     // Somebody carrying an injury does not go out for the next town.
-                    if (wrestler.Injury is { } carried && carried.KeepsOut(date)) break;
+                    if (wrestler.CannotWork(date)) break;
 
                     Work(wrestler, loop.MinutesPerNight, pace, share);
                     worked++;

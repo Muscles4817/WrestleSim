@@ -101,13 +101,16 @@ namespace WrestlingSim.Engine
             var available = rival.Contracts
                 .Select(c => career.FindWrestler(c.WrestlerId))
                 .OfType<Wrestler>()
-                .Where(w => !w.IsInjured(today)
+                .Where(w => !w.CannotWork(today)
                          && career.NonCompeteOf(w) is null
                          && !career.IsGuaranteed(w)
                          && (HolderOf(career, w) is not { } holder || holder == rival))
                 .ToList();
 
             double Response(Wrestler w) => AudienceModel.Response(rival.Audience, w, rival.Promotion.Tier, type);
+
+            // Two people click or do not, wherever they work.
+            rival.Feuds.Salt = career.FeudBook.Salt;
 
             var show = new ScheduledShow
             {
@@ -120,7 +123,8 @@ namespace WrestlingSim.Engine
             double Freshness(BookedMatch m) =>
                 BoxOffice.StoryBetween(m.Plan, rival.Feuds)?.Familiarity(today) ?? 1.0;
 
-            show.Card.AddRange(BookCard(rival, available, type, today, rival.Nights.Count, Response, Freshness));
+            show.Card.AddRange(BookCard(rival, available, type, today, rival.Nights.Count, Response, Freshness, stories: rival.Feuds));
+            foreach (var m in show.Card.OfType<BookedMatch>()) Dress(m, rival.Feuds, rival.Stipulations, type, today);
             if (show.Card.Count == 0) return;
 
             // Read before anything is worked, like the player's: the house is sold on the card as
@@ -165,7 +169,8 @@ namespace WrestlingSim.Engine
             // against this promotion's own feuds, belts and audience.
             var result = new ShowSimulator(rival.Feuds, seed: StableSeed.From(rival.Id, today.DayNumber, "night"),
                                            titles: rival.Titles, tier: rival.Promotion.Tier, response: Response,
-                                           creative: Promos.CreativeOf(rival.Promotion))
+                                           creative: Promos.CreativeOf(rival.Promotion),
+                                           stipulations: rival.Stipulations)
                 .Simulate(show.ToShow());
             if (Observed is { } observed)
                 for (int i = 0; i < show.Card.Count && i < result.Items.Count; i++)
@@ -295,7 +300,8 @@ namespace WrestlingSim.Engine
 
         public static List<ICardItem> BookCard(
             RivalPromotion rival, IReadOnlyList<Wrestler> available, ShowType type, DateOnly today, int index,
-            Func<Wrestler, double> response, Func<BookedMatch, double> freshness, CutLine? cut = null)
+            Func<Wrestler, double> response, Func<BookedMatch, double> freshness, CutLine? cut = null,
+            FeudBook? stories = null)
         {
             double target = rival.Promotion.DefaultRuntimeFor(type) * AudienceModel.FullCard;
 
@@ -351,6 +357,10 @@ namespace WrestlingSim.Engine
                 if (rival.Direction?.NextChampion.TryGetValue(title.Name, out var planned) == true
                     && division.FirstOrDefault(w => w.Id == planned && w != holder) is { } next)
                     challengers = [next];
+                // Failing a plan, somebody the champion already has a story with.
+                else if (stories is not null && champion is not null
+                         && Tellable(stories, division, today).FirstOrDefault(f => f.Participants.Count() == 2 && f.Participants.Contains(champion) && f.Level >= 3) is { } theirs)
+                    challengers = [theirs.Participants.First(w => w != champion)];
 
                 var best = challengers
                     .Select(c => AbstractMatch(title, [holder], [c]))
@@ -358,6 +368,28 @@ namespace WrestlingSim.Engine
                     .OrderByDescending(x => x.Pull).ThenBy(x => x.Match.Name, StringComparer.Ordinal)
                     .FirstOrDefault();
                 if (best.Match is not null) Book(best.Match);
+            }
+
+            // The rivalries it is telling. A forecast does not pass any: which stories will be
+            // running in a month is not something a booker can know, and what they are worth on
+            // average is already in the ratings the forecast was fitted to.
+            if (stories is not null)
+            {
+                int told = 0;
+                foreach (var feud in Tellable(stories, available, today))
+                {
+                    if (told >= StoriesOn(type)) break;
+                    if (feud.Participants.Any(used.Contains)) continue;
+                    if (WantsTheMatch(feud, type, today)) Book(AbstractMatch(null, feud.Camps[0], feud.Camps[1]));
+                    else
+                    {
+                        var angle = Angle(feud);
+                        talking.Add(angle);
+                        minutes += angle.DurationMinutes;
+                        foreach (var w in feud.Participants) used.Add(w);
+                    }
+                    told++;
+                }
             }
 
             // 2. Not another singles match: a tag one week, a three-way now and then — from the
@@ -380,7 +412,7 @@ namespace WrestlingSim.Engine
                 Book(AbstractMatch(null, [middle[0]], [middle[1]], [middle[2]]));
 
             // 3. Talking, on television: somebody the audience came to see, not wrestling tonight.
-            if (type == ShowType.Television)
+            if (type == ShowType.Television && talking.Count == 0)
             {
                 var names = ranked.Where(w => !used.Contains(w)).Take(2).ToList();
                 cut?.SeeAnybody(names.Count, 2, names.Count == 0 ? 0 : Key(names[^1]));

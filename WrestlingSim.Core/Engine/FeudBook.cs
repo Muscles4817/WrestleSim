@@ -343,7 +343,8 @@ namespace WrestlingSim.Engine
                 Stars = result.StarRating, CameOutAhead = result.Winner, Settled = settled,
                 Dominant = settled && CharacterTypes.ShareFor(plan.Brief, true, 0) > 0.8,
                 TitleChanged = titleChanged, ChampionInvolved = championInvolved || plan.TitleAtStake is not null,
-                Injury = result.Injuries.Count > 0, Final = plan.IsBlowOff
+                Injury = result.Injuries.Count > 0, Final = plan.IsBlowOff,
+                Rules = plan.Stipulation
             };
             var update = Develop(plan.SideA.Members, plan.SideB.Members, step, [FeudHistoryTag.PriorMatch]);
             update.Feud.RecordMatch(date);
@@ -368,7 +369,8 @@ namespace WrestlingSim.Engine
                 return (update, []);
             }
 
-            var ending = weight == FinishWeight.Fluke ? RivalryEnding.StolenWin
+            var ending = plan.LoserLeaves ? RivalryEnding.LoserLeaves
+                       : weight == FinishWeight.Fluke ? RivalryEnding.StolenWin
                        : plan.Handshake ? RivalryEnding.Handshake : RivalryEnding.CleanWin;
             var winners = result.WinningSide.Count > 0 ? result.WinningSide : [result.Winner];
             var losers  = result.LosingSide.Count > 0 ? result.LosingSide : [result.Loser];

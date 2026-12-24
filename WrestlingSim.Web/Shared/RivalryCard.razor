@@ -72,7 +72,7 @@
     <div class="feudcard__foot">
         @if (State.Career?.NextShow is { } next)
         {
-            <button class="btn btn--sm btn--primary" @onclick="() => State.OpenShow(next)">Book it on @next.Name</button>
+            <button class="btn btn--sm btn--primary" @onclick="() => State.BookRivalry(Feud, next)">Book it on @next.Name</button>
         }
         else if (!State.InCareer)
         {
