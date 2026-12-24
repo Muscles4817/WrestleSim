@@ -1,9 +1,14 @@
+using WrestlingSim.Enums;
 namespace WrestlingSim.Models
 {
     public class Show
     {
         public string Name { get; set; } = "Unnamed Show";
         public DateTime Date { get; set; }
+
+        /// <summary>What kind of night it is, or null in an exhibition, which is no particular kind.</summary>
+        public ShowType? Type { get; set; }
+
         public string Location { get; set; } = "Unknown Arena";
         public int AudienceSize { get; set; } = 10000;
 

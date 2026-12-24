@@ -234,6 +234,22 @@ namespace WrestlingSim.Engine
         }
 
         /// <summary>First letter up, for a sentence that starts with one of the Name() phrases.</summary>
+        private const int MostHelps = 5;
+
+        /// <summary>
+        /// What everybody's traits will do to this match, strongest first, before it is booked.
+        /// The same reading the engine scores (<see cref="Traits.Night"/>), so it cannot promise
+        /// something the match does not do.
+        /// </summary>
+        /// <remarks>Only the strongest few of what helps; everything that hurts, because that can be fixed.</remarks>
+        public static (IReadOnlyList<string> Helps, IReadOnlyList<BookingNote> Hurts) TraitsFor(Traits.Setting setting)
+        {
+            var notes = Traits.Night(setting).OrderByDescending(n => Math.Abs(n.Points)).ToList();
+            return (notes.Where(n => n.Points > 0).Take(MostHelps).Select(n => n.Text + ".").ToList(),
+                    notes.Where(n => n.Points < 0)
+                         .Select(n => new BookingNote(n.Points <= -4 ? NoteWeight.Warning : NoteWeight.Note, n.Text + ".")).ToList());
+        }
+
         private static string Capitalise(this string text) =>
             string.IsNullOrEmpty(text) ? text : char.ToUpperInvariant(text[0]) + text[1..];
 

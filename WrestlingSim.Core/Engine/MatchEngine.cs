@@ -829,11 +829,15 @@ namespace WrestlingSim.Engine
         /// reason: how old everybody is on the night is a fact about the world, not about
         /// the booking. Null means no aging curve, which is the reading this engine gave
         /// before one existed.
+        ///
+        /// <paramref name="show"/> is the kind of night it is on, which some people rise to and
+        /// some do not (<see cref="Traits.Night"/>). Null, an exhibition, is neither.
         /// </summary>
         public MatchEngineResult Execute(MatchPlan plan, double familiarity = 1.0,
                                          int? daysSinceStipulation = null,
                                          PromotionTier tier = PromotionTier.Established,
-                                         DateOnly? on = null)
+                                         DateOnly? on = null,
+                                         ShowType? show = null)
         {
             var errors = plan.Validate();
             if (errors.Any())
@@ -884,7 +888,7 @@ namespace WrestlingSim.Engine
                     ctx.State.ApplyDecay();
             }
 
-            return BuildResult(ctx, beatResults, hurt);
+            return BuildResult(ctx, beatResults, hurt, show);
         }
 
         /// <summary>
@@ -2023,7 +2027,7 @@ namespace WrestlingSim.Engine
         {
             var plan = ctx.Plan;
             double avgRing     = AvgRingSkill(ctx);          // → Technical: legal men
-            double avgCharisma = ctx.PairStat(w => w.Charisma); // → crowd: whole side
+            double avgCharisma = ctx.PairStat(w => w.RingPresence); // → crowd: whole side
 
             double connection = ctx.Pair(p => p.Connection);
 
@@ -2473,7 +2477,7 @@ namespace WrestlingSim.Engine
             var pControl = ctx.For(control);
 
             double psychSkill    = control.Mental.Psychology / 100.0;
-            double charismaFactor = control.Charisma / 5.0;
+            double charismaFactor = control.RingPresence / 5.0;
 
             r.CrowdEnergyDelta = Rng(3, 7) * iMod * feudMult * pControl.Connection;
             r.AdvantageDelta    = ControlSign(ctx, control) * Rng(3, 10);
@@ -3317,7 +3321,7 @@ namespace WrestlingSim.Engine
         // ── Final rating ─────────────────────────────────────────────────────
 
         private MatchEngineResult BuildResult(Ctx ctx, List<BeatResult> beatResults,
-                                              List<InjuryRoll> hurt)
+                                              List<InjuryRoll> hurt, ShowType? show)
         {
             var plan  = ctx.Plan;
             var state = ctx.State;
@@ -3449,10 +3453,15 @@ namespace WrestlingSim.Engine
                 ? Math.Clamp((defiance - 0.34) * 22.0, -7.0, 7.0)
                 : 0.0;
 
-            double finalScore = Math.Clamp(
+            // ── Traits ───────────────────────────────────────────────────────
+            var setting    = Traits.SettingOf(plan, show, ctx.Date);
+            var traitNotes = Traits.Night(setting);
+
+            double beforeTraits =
                 techComponent + storyComponent + crowdComponent + finishNudge + varietyNudge
-                    + coherenceNudge + pacingNudge + defianceNudge + expectationNudge,
-                0, 100);
+                    + coherenceNudge + pacingNudge + defianceNudge + expectationNudge;
+            double traitNudge = Traits.Worth(beforeTraits, Traits.Total(setting, traitNotes));
+            double finalScore = Math.Clamp(beforeTraits + traitNudge, 0, 100);
 
             double starRating = Math.Clamp(finalScore / 20.0, 0, 5);
 
@@ -3489,6 +3498,7 @@ namespace WrestlingSim.Engine
                 MatchTypeCoherence = coherence,
                 Promised           = promised,
                 ExpectationNudge   = expectationNudge,
+                TraitNotes         = traitNotes,
                 Reaction           = state.Reaction,
                 Familiarity        = ctx.Familiarity,
                 Stipulation        = ctx.Plan.Stipulation,
@@ -3505,7 +3515,8 @@ namespace WrestlingSim.Engine
                     VarietyNudge          = varietyNudge,
                     CoherenceNudge        = coherenceNudge,
                     PacingNudge           = pacingNudge,
-                    DefianceNudge         = defianceNudge
+                    DefianceNudge         = defianceNudge,
+                    TraitNudge            = traitNudge
                 },
                 FinalScore         = finalScore,
                 StarRating         = starRating

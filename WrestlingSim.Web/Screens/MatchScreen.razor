@@ -103,6 +103,23 @@ else
             </div>
         }
 
+        @* Who brought something to it, and who did not: the traits the builder warned about. *@
+        @if (result.TraitNotes.Count > 0)
+        {
+            <div class="mt">
+                <div class="lessons__head">Who made the difference · @Pts(result.Breakdown.TraitNudge)</div>
+                <ul class="causes">
+                    @foreach (var note in result.TraitNotes.OrderByDescending(n => Math.Abs(n.Points)).Take(6))
+                    {
+                        <li class="cause cause--@(note.Points > 0 ? "up" : "down")">
+                            <Icon Name="@(note.Points > 0 ? "up" : "down")" />
+                            <span>@note.Text.</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
         @if (result.StalenessNote is { } stale)
         {
             <div class="notice notice--warn mt">

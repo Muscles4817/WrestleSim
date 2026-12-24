@@ -1,0 +1,57 @@
+# The wrestler model: skills, experience and traits
+
+Asked for by the owner on 24 Dec 2026, against MyGM: wrestlers should feel like themselves, ability
+is not experience, one charisma number is not enough, and skills are shown as stars.
+
+## What there is
+
+| | Out of | Where it comes from |
+|---|---|---|
+| Ring skill | 5 stars | `RingSkills`, weighted to their own style |
+| Ring presence | 5 stars | `Charisma` plus `PresenceEdge`; the match reads this |
+| Talking | 5 stars | `Promo.Delivery` and `Promo.Improvisation` |
+| Acting | 5 stars | `Promo.SetPiece` and `Promo.Physicality` |
+| Six styles | 5 stars each | `RingSkills`; four stars in two or more is a hybrid |
+| Experience | 100 | Years in the ring: 25 at three, 50 at eight, 75 at fifteen |
+| Traits | any number | `Wrestler.Traits`, plus those their style stars unlock |
+
+The stars are read from the ratings underneath, not stored beside them, so a screen cannot
+disagree with the engine. Half stars are shown; the decimals never are.
+
+## Traits
+
+Names, wording, opposites and every effect are in `Engine/Traits.cs`. Twenty-three pairs of
+opposites, three natural alignments (one at most), three ways of being funny (any mix, or
+Humourless), five with no opposite, and twelve unlocked by four or five stars in a style.
+
+- **A trait mostly asks for something.** The right night, opponent, story or rules. What somebody is
+  always good at is already in their ratings.
+- **In points out of 100, where 20 is a star.** Both wrestlers' points are added, and capped at three
+  quarters of a star either way. Bigger sides are averaged.
+- **Help fades near perfect** (`Traits.Worth`). At full value, 0.86% of the whole booking space reached
+  five stars, and `NoCombination_ProducesADegenerateResult` allows 0.5%.
+- **The builder and the engine read the same function** (`Traits.Night`), so the warning before a
+  match is what the match does.
+- **Measured:** a random television match between two of the 124 gains 3.4 points, a sixth of a star,
+  with a middle 90% of −1.5 to +9. `AnOrdinaryMatch_IsBarelyMovedByWhoeverIsInIt` holds that.
+- **Real people** carry how they perform. Reckless, Phones It In, Troublemaker, Politician, Hired Gun,
+  High Maintenance, Injury Prone, Forgettable and Yesterday's News are for generated wrestlers only,
+  because on a real person they are claims about conduct or health. A test holds the line.
+- **The owner's reads** set Rhea Ripley (acts better than she speaks), LA Knight, Gunther, Cody Rhodes
+  and Darby Allin (presence against talking). The other assignments are Claude's first pass.
+
+## What moved
+
+- `Promos.Centring` 0.298 → 0.254, re-measured.
+- A rival's forecast adds trait points; without them it was 7.6 points under on the global company.
+- A global company now pays more than twice the asking price to keep its top star, so the test of
+  outbidding one offers four times.
+
+## Not built
+
+- The ten-level rivalries, Ladder, Tables, Submission and Iron Man matches, and match styles chosen
+  by the fit between two people. Those are the next step.
+- Traits are fixed. Nobody gains or loses one over a career, except those from style stars.
+- Traits do nothing in a battle royal, and only the injury ones count on a house-show loop.
+- Contract traits move what somebody asks for. There is no morale, so nobody sulks.
+- The old free-text `GimmickTraits` still belong to the character and work as before.

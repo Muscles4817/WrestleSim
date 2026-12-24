@@ -150,7 +150,7 @@ namespace WrestlingSim.Engine
             // What the forecast would have expected of each item, for anybody measuring the two
             // against each other (a probe sets Observed; null and free otherwise).
             var imagined = Observed is null ? null
-                : show.Card.Select(item => ExpectedItemRating(rival, item, Response, Freshness)).ToList();
+                : show.Card.Select(item => ExpectedItemRating(rival, item, Response, Freshness, type, today)).ToList();
             var features = Observed is null ? null
                 : show.Card.Select(item => (Skill: item.Wrestlers.Average(w => w.RingSkills.GetOverallSkill()),
                                             Over: item.Wrestlers.Average(w => w.EffectiveOverness),
@@ -464,7 +464,8 @@ namespace WrestlingSim.Engine
         /// </summary>
         public static double ExpectedItemRating(
             RivalPromotion rival, ICardItem item,
-            Func<Wrestler, double>? response = null, Func<BookedMatch, double>? freshness = null)
+            Func<Wrestler, double>? response = null, Func<BookedMatch, double>? freshness = null,
+            ShowType? type = null, DateOnly? on = null)
         {
             var people = item.Wrestlers;
             if (people.Count == 0) return 0;
@@ -479,7 +480,11 @@ namespace WrestlingSim.Engine
                 double psych = people.Average(w => (double)w.Mental.Psychology);
                 double fresh = freshness?.Invoke(match) ?? 1.0;
                 double rating = -84.358 + 6.004 * skill + 0.464 * over + 0.282 * psych + 54.129 * acts + 1.025 * minutes;
-                return Math.Clamp(rating * (0.85 + 0.15 * fresh), 5, 95);
+                // The fit predates traits, which are points on top in the engine as well. The story
+                // is not written yet when a forecast asks, so what depends on it is left out.
+                var setting = Traits.SettingOf(match.Plan, type, on);
+                double before = rating * (0.85 + 0.15 * fresh);
+                return Math.Clamp(before + Traits.Worth(before, Traits.Total(setting, Traits.Night(setting))), 5, 95);
             }
 
             double charisma = people.Average(w => Math.Clamp(w.Charisma, 0, 5));

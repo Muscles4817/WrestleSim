@@ -138,6 +138,13 @@ namespace WrestlingSim.Models
         /// <summary>Their age on a given date, or null if <see cref="BornIn"/> is unset.</summary>
         public int? AgeOn(DateOnly on) => BornIn is { } born ? on.Year - born : null;
 
+        /// <summary>
+        /// Experience, 0–100, from years in the ring; null if the roster does not say. Not ability:
+        /// a gifted newcomer can have five stars and no experience at all.
+        /// </summary>
+        public int? ExperienceOn(DateOnly on) =>
+            TenureOn(on) is { } years ? Engine.Traits.ExperienceFrom(years) : null;
+
         /// <summary>Years since their debut on a given date, or null if unset.</summary>
         public int? TenureOn(DateOnly on) => DebutedIn is { } debut ? Math.Max(0, on.Year - debut) : null;
 
@@ -203,6 +210,23 @@ namespace WrestlingSim.Models
         public double Charisma { get; set; }
 
         /// <summary>
+        /// How much more (or less) they hold a crowd while wrestling than their charisma says, in
+        /// stars. Charisma is one number for several things: somebody can be a poor talker the
+        /// crowd cannot look away from in the ring, or a great talker it goes quiet for. Zero for
+        /// most people. Kept as a difference so it moves with them as they grow.
+        /// </summary>
+        public double PresenceEdge { get; set; }
+
+        /// <summary>0–5: holding a crowd while wrestling. What the match reads instead of charisma.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public double RingPresence => Math.Clamp(Charisma + PresenceEdge, 0, 5);
+
+        /// <summary>What makes them play like themselves. What each does is in <see cref="Engine.Traits"/>.</summary>
+        public List<Trait> Traits { get; set; } = new();
+
+        public bool Has(Trait trait) => Traits.Contains(trait);
+
+        /// <summary>
         /// How they talk, by form, staging and register (docs/gimmick-plan.md Part 3). Null for
         /// anybody not yet judged, who reads as <see cref="Engine.Promos.Derived"/> — their
         /// charisma, in their gimmick's natural note.
@@ -232,22 +256,6 @@ namespace WrestlingSim.Models
         /// </summary>
         /// <summary>Overness rounded for display.</summary>
         public int OvernessDisplay => (int)Math.Round(Overness);
-
-        /// <summary>
-        /// Charisma in words, in the same register as <see cref="World.Title.PrestigeLabel"/>.
-        ///
-        /// The segment picker showed "Cha 3.4 · Psych 62" — two numbers on two different
-        /// scales, neither of them stated, on the screen where charisma is the whole point.
-        /// Overness is 0–100 and charisma is 0–5, side by side in the same grey.
-        /// </summary>
-        public string CharismaLabel => Charisma switch
-        {
-            >= 4.2 => "Can carry a promo alone",
-            >= 3.4 => "Good on the microphone",
-            >= 2.6 => "Gets through a promo",
-            >= 1.8 => "Better in the ring",
-            _      => "Do not hand them a microphone"
-        };
 
         public CardPosition CardPosition => (int)Math.Round(EffectiveOverness) switch
         {

@@ -20,7 +20,7 @@ namespace WrestlingSim.Engine
         public static decimal PerDateAsk(Wrestler w, double wage = 1.0)
         {
             double o = Math.Clamp(w.EffectiveOverness, 0, 100);
-            double ask = 100.0 * Math.Exp(Steepness * (o - 25)) * wage;
+            double ask = 100.0 * Math.Exp(Steepness * (o - 25)) * wage * Traits.PriceFactor(w);
             return Math.Max(Floor, Math.Round((decimal)ask / 10m) * 10m);
         }
 

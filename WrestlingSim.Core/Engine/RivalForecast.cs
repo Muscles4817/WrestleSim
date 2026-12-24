@@ -175,7 +175,7 @@ namespace WrestlingSim.Engine
                 for (int i = 0; i < card.Count; i++)
                 {
                     double weight = card[i].DurationMinutes * (i == card.Count - 1 ? 1.5 : 1.0);
-                    total += ExpectedItemRating(rival, card[i], Response, Freshness) * weight;
+                    total += ExpectedItemRating(rival, card[i], Response, Freshness, type, date) * weight;
                     weights += weight;
                 }
                 double slot = show.BookedMinutes / (double)show.RuntimeMinutes;

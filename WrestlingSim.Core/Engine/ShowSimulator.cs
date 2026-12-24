@@ -126,7 +126,7 @@ namespace WrestlingSim.Engine
                 double raw = item switch
                 {
                     BookedMatch match => RunMatch(
-                        match, itemResult, result, i, showDate, show.Name, starMaking),
+                        match, itemResult, result, i, showDate, show.Name, show.Type, starMaking),
                     Segment segment   => RunSegment(segment, itemResult, result, showDate),
                     Models.Rumble.RumblePlan rumble => RunRumble(rumble, itemResult, result, showDate, index: i),
                     Models.Rumble.RumbleDraw draw => RunDraw(draw, itemResult, result, showDate, index: i),
@@ -543,7 +543,7 @@ namespace WrestlingSim.Engine
 
         private double RunMatch(
             BookedMatch match, CardItemResult itemResult, ShowResult showResult,
-            int index, DateOnly showDate, string showName, double starMaking)
+            int index, DateOnly showDate, string showName, ShowType? showType, double starMaking)
         {
             // How sick of this pairing the crowd is, read before the match is recorded
             // against it — docs/wrestling-reference/20-storylines-and-feuds.md §9.1.
@@ -558,14 +558,14 @@ namespace WrestlingSim.Engine
             var sideB = match.Plan.SideB.Members;
 
             var feud = _feudBook.GetOrCreate(sideA, sideB);
-            double familiarity = feud.Familiarity(showDate);
+            double familiarity = Traits.Familiarity(match.Plan.AllParticipants, feud.Familiarity(showDate));
 
             // Read before this match is recorded, so a card running two cages does not let
             // the first one launder the second — the second is the one a day old.
             int? sinceStipulation = _stipulations?.DaysSince(match.Plan.Stipulation, showDate);
 
             var engineResult = new MatchEngine(_seed.HasValue ? _seed + index : null)
-                .Execute(match.Plan, familiarity, sinceStipulation, _tier, showDate);
+                .Execute(match.Plan, familiarity, sinceStipulation, _tier, showDate, showType);
 
             _stipulations?.Record(match.Plan.Stipulation, showDate);
 
@@ -603,6 +603,8 @@ namespace WrestlingSim.Engine
                 });
             }
             itemResult.Notes.Add($"{engineResult.Winner.RingName} def. {engineResult.Loser.RingName} — {engineResult.StarDisplay}");
+            foreach (var note in engineResult.TraitNotes.OrderByDescending(n => Math.Abs(n.Points)).Take(3))
+                itemResult.Notes.Add($"{note.Text}.");
             if (engineResult.StalenessNote is { } stale) itemResult.Notes.Add(stale);
 
             if (match.Plan.Stipulation != Stipulation.None)
@@ -649,9 +651,10 @@ namespace WrestlingSim.Engine
                 int  sideIndex = match.Plan.Sides.FindIndex(s => s.Members.Contains(unread.Wrestler));
                 var  side = sideIndex >= 0 ? match.Plan.Sides[sideIndex] : null;
                 var  kind = CharacterTypes.Read(won, weight, CharacterTypes.ShareFor(match.Plan.Brief, won, sideIndex));
-                var  raw  = CharacterTypes.Apply(unread, CharacterTypes.Of(
+                var  read = CharacterTypes.Apply(unread, CharacterTypes.Of(
                     unread.Wrestler, kind, engineResult.StarRating, onATeam: (side?.Members.Count ?? 1) > 1,
                     beaten: won ? losers : null));
+                var  raw  = Traits.OnResult(read, won, kind, engineResult.StarRating, won ? losers : []);
 
                 // Overness *won* on a brand show is scaled by what the brand is worth.
                 // Losses are not: a bad night costs the same wherever it happens, and

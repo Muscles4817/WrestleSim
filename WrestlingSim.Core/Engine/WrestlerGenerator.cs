@@ -147,6 +147,7 @@ namespace WrestlingSim.Engine
                 Id          = "gen-" + Wrestler.SlugOf(realName),
                 IsGenerated = true,
                 Region      = region,
+                PresenceEdge = t.PresenceEdge,
                 Division    = t.Division,
                 BornIn      = bornIn,
                 DebutedIn   = debutedIn,
@@ -184,6 +185,7 @@ namespace WrestlingSim.Engine
                 int tAge = AgeCurve.RosterBaselineYear - tBorn, tYears = AgeCurve.RosterBaselineYear - tDebut;
                 Growth.Reage(w, tAge, age, tYears, _year - debutedIn);
             }
+            Traits.Roll(w);
             return w;
         }
 

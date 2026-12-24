@@ -142,7 +142,15 @@ namespace WrestlingSim.Models.World
         public double Interest => Engine.World.Interest(this);
 
         public decimal PerDateAsk(Wrestler w) => TalentMarket.PerDateAsk(w, WageFactor);
-        public decimal GuaranteeAsk(Wrestler w, int years) => TalentMarket.GuaranteeAsk(w, years, WageFactor);
+        /// <summary>
+        /// What they would ask you for a deal. Somebody already on one with you may want more or
+        /// less than their price to stay (<see cref="Engine.Traits.StayingFactor"/>).
+        /// </summary>
+        public decimal GuaranteeAsk(Wrestler w, int years)
+        {
+            var ask = TalentMarket.GuaranteeAsk(w, years, WageFactor);
+            return IsGuaranteed(w) ? Math.Round(ask * Engine.Traits.StayingFactor(w) / 1_000m) * 1_000m : ask;
+        }
 
         /// <summary>What booking them tonight costs the player: nothing on a guarantee, their price otherwise.</summary>
         public decimal AppearanceFee(Wrestler w) => IsGuaranteed(w) ? 0m : PerDateAsk(w);

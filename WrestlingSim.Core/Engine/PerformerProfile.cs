@@ -140,7 +140,7 @@ namespace WrestlingSim.Engine
             // the crowd as bigger than their standing, and a cold one reads smaller.
             double popNorm    = Math.Clamp(w.EffectiveOverness / 100.0, 0, 1);
             double appealNorm = AverageAppeal(w) ?? popNorm;
-            double chaNorm    = Math.Clamp(w.Charisma / 5.0, 0, 1);
+            double chaNorm    = w.RingPresence / 5.0;
 
             Disposition = (popNorm + appealNorm) / 2.0;
 

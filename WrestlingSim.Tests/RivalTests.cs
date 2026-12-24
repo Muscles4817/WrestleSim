@@ -206,7 +206,9 @@ namespace WrestlingSim.Tests
             var theirs = rival.Contracts.Select(c => career.FindWrestler(c.WrestlerId)!).MaxBy(w => w.EffectiveOverness)!;
             rival.ContractOf(theirs)!.End = Day.AddDays(20);
 
-            var generous = career.GuaranteeAsk(theirs, 3) * 2;
+            // Well past what a champion of a global company is worth to it: at twice the asking
+            // price the holder matches, now that it sees what its stars' traits do for a card.
+            var generous = career.GuaranteeAsk(theirs, 3) * 4;
             var lodged = career.Sign(theirs, generous, 3);
 
             Assert.True(lodged.Accepted && lodged.Pending);

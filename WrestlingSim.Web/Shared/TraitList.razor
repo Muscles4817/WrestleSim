@@ -1,0 +1,20 @@
+@* What makes somebody play like themselves, each with what it does. Style traits come after the
+   ones they were given: those are earned by stars, and can be lost with them. *@
+@if (All.Count == 0)
+{
+    <div class="small muted">Nothing stands out yet.</div>
+}
+@foreach (var t in All)
+{
+    var info = Traits.Of(t);
+    <div class="trait">
+        <b class="@(info.Good ? "grade--great" : "grade--poor")">@(info.Good ? "+" : "−") @info.Name</b>
+        <span>@info.Does</span>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Wrestler Wrestler { get; set; } = null!;
+
+    private List<Trait> All => Wrestler.Traits.Concat(Traits.StyleTraits(Wrestler)).ToList();
+}

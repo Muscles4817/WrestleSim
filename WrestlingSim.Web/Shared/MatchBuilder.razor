@@ -1840,6 +1840,15 @@
                   .Select(i => new MatchSide { Members = Members(i).ToList() })
                   .ToList();
 
+    /// <summary>
+    /// This match as traits read it: who, how, under what rules and on what kind of night. The
+    /// night is the show being booked, so an exhibition has none.
+    /// </summary>
+    private Traits.Setting TraitSetting => new(
+        BriefSides, brief.WinningSide, brief.Story, brief.Finish, stipulation, title is not null,
+        FeudReached,
+        State.ActiveShow?.Type, State.Career is null ? null : PricedOn);
+
     /// <summary>What this match promises, before anybody books a beat of it.</summary>
     private Expectation Promised =>
         SidesComplete
@@ -1851,7 +1860,9 @@
     private IReadOnlyList<string> Strengths =>
         written is null || !SidesComplete
             ? []
-            : BriefCritique.Strengths(brief, beats, BriefSides, Promised);
+            : BriefCritique.Strengths(brief, beats, BriefSides, Promised)
+                           .Concat(BriefCritique.TraitsFor(TraitSetting).Helps)
+                           .ToList();
 
     private IReadOnlyList<BookingNote> Notes =>
         written is null || !SidesComplete
@@ -1859,6 +1870,7 @@
             : BriefCritique.Of(brief, beats, BriefSides, Promised, RuntimeLeft)
                            .Concat(BriefCritique.Casting(brief, BriefSides))
                            .Concat(BriefCritique.Character(brief, BriefSides))
+                           .Concat(BriefCritique.TraitsFor(TraitSetting).Hurts)
                            .ToList();
 
     /// <summary>

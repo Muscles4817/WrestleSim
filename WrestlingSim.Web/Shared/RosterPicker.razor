@@ -177,7 +177,13 @@
                                 }
                             }
                         </span>
-                        <span class="prow__why @BookingSuggestions.Tone(row.Band)">@row.Reason</span>
+                        <span class="prow__why @BookingSuggestions.Tone(row.Band)">
+                            @row.Reason
+                            @if (w.Traits.Count > 0)
+                            {
+                                <span class="prow__traits">@string.Join(", ", w.Traits.Select(Traits.Name))</span>
+                            }
+                        </span>
                         @* Said where the booker is choosing, not three steps later on the
                            confirm button. A tired or rusty wrestler is still bookable — this
                            is a reading, not a gate. *@
