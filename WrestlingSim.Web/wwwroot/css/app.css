@@ -2297,7 +2297,6 @@ div.seg__who { cursor: inherit; }
 .seg.is-talk .seg__who strong { font-size: 25px; }
 .seg__marks { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 10px 0; }
 .seg__heat { font-family: var(--display); font-weight: 900; font-size: 44px; line-height: .8; color: var(--heat); }
-.seg__stars { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .seg.is-open { border-top-color: var(--ink); }
 .seg__who:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {
@@ -2341,13 +2340,6 @@ div.seg__who { cursor: inherit; }
 .duel__heat b { display: block; font-family: var(--display); font-weight: 900; font-size: 66px; line-height: .78; }
 .duel__heat small { font-weight: 700; font-size: 14px; }
 
-.outlook { display: grid; grid-template-columns: auto 1fr; gap: 6px 26px; align-items: center; }
-.outlook__stars b { display: block; font-family: var(--display); font-weight: 900; font-size: 62px; line-height: .86; }
-.outlook__stars small { color: var(--muted); }
-.outlook ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.outlook li { line-height: 1.35; }
-.outlook li .icon { font-size: 11px; margin-right: 5px; vertical-align: 0; }
-.outlook li.is-down .icon { color: var(--heel); }
 
 .tune {
   appearance: none; border: 0; background: #1f1f1e; color: inherit; font: inherit; text-align: left; cursor: pointer;
@@ -2424,7 +2416,7 @@ div.seg__who { cursor: inherit; }
   .seg__who small { font-size: 13px; }
   .seg__who strong { font-size: 25px; } .seg:last-of-type .seg__who strong { font-size: 32px; }
   .seg.is-talk .seg__who strong { font-size: 21px; }
-  .seg__heat { font-size: 34px; } .seg__stars { font-size: 14.5px; }
+  .seg__heat { font-size: 34px; }
   .corner.is-filled { font-size: 24px; }
   .seg.is-draft { grid-template-columns: 46px minmax(0, 1fr) 0 0; } .seg.is-draft > .faces, .seg.is-draft > .seg__marks { display: none; }
   .seg__tools--draft { padding-left: 38px; }
@@ -2433,7 +2425,6 @@ div.seg__who { cursor: inherit; }
   .duel__name { left: 10px; right: 10px; }
   .duel__name small { font-size: 13.5px; }
   .duel__heat { min-width: 64px; padding: 8px 10px 6px; } .duel__heat b { font-size: 48px; }
-  .outlook { gap: 6px 16px; } .outlook__stars b { font-size: 46px; }
   .figs { gap: 10px 26px; } .figs dd { font-size: 27px; }
   .tune { padding: 8px 12px; }
 }
@@ -2530,9 +2521,6 @@ table.data td { padding-top: 6px; padding-bottom: 6px; }
 .editor-row__name { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.05; }
 .editor-row--slot { grid-template-columns: 1fr auto; }
 .credits ul { columns: 2; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
-.outlook li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
-.outlook li > .icon { margin: 5px 0 0; }
-.outlook li:not(:has(.icon)) { display: block; }
 /* Open, a row is a heading for what is under it: the faces are there already, larger. */
 .seg.is-open { min-height: 0; } .seg.is-open .faces { visibility: hidden; height: 0; }
 

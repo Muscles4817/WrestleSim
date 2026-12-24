@@ -227,7 +227,6 @@ else
             var fatigued = i > 0 && show.Card[i - 1].Kind == item.Kind;
             var planned = item as BookedMatch;
             var cast = planned is null || planned.Plan.Sides.All(x => x.IsComplete);
-            var outlook = planned is null ? null : MatchOutlook.For(planned, career, show);
             var isOpen = expanded == i;
 
             <article class="seg lv-@heat @(item is SegmentModel ? "is-talk" : "") @(isOpen ? "is-open" : "") @(item.IsComplete ? "" : "is-draft")"
@@ -291,7 +290,6 @@ else
 
                 <div class="seg__marks">
                     <b class="seg__heat" title="@(heat == 0 ? "No rivalry behind it" : $"Rivalry level {heat}")">@(heat == 0 ? "" : heat)</b>
-                    @if (outlook is not null) { <span class="seg__stars" title="Expected rating">@Shown.StarsShort(outlook.Stars)</span> }
                 </div>
             </article>
 
@@ -327,18 +325,7 @@ else
                             }
                         </div>
 
-                        @if (outlook is not null)
-                        {
-                            <div class="outlook">
-                                <div class="outlook__stars"><b>@Shown.StarsShort(outlook.Stars)</b><small>expected</small></div>
-                                <ul>
-                                    @foreach (var line in outlook.Helps) { <li><Icon Name="up" /> @line</li> }
-                                    @foreach (var line in outlook.Hurts) { <li class="is-down"><Icon Name="down" /> @line</li> }
-                                    @if (outlook.Helps.Count + outlook.Hurts.Count == 0) { <li>Nothing much for it or against it.</li> }
-                                </ul>
-                            </div>
-                        }
-                        else
+                        @if (!planned.IsComplete)
                         {
                             <div class="row"><button class="btn btn--primary" @onclick="() => Write(planned)">Book it</button></div>
                         }
