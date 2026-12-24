@@ -3,17 +3,14 @@ using WrestlingSim.Models.MatchPlan;
 
 namespace WrestlingSim.Engine
 {
-    /// <summary>How well one kind of match suits the people in it, in stars, and why.</summary>
-    public sealed record StructureFit(MatchStory Story, double Points, string Why)
-    {
-        /// <summary>Half stars, for the player. Three is a match that neither helps nor hurts.</summary>
-        public double Stars => Math.Clamp(Traits.HalfStars(3 + Points / 6), 1, 5);
-    }
+    /// <summary>How well one kind of match suits the people in it, in points, and why. The bookers
+    /// who run themselves read the points; a player is only ever shown the why.</summary>
+    public sealed record StructureFit(MatchStory Story, double Points, string Why);
 
     /// <summary>
     /// Which kind of match two people should have. Read from the functions the engine scores with
-    /// (<see cref="MatchExpectation.Reward"/> and <see cref="Traits.Night"/>), so the stars the
-    /// player sees before a match are the points it gets.
+    /// (<see cref="MatchExpectation.Reward"/> and <see cref="Traits.Night"/>), so a
+    /// booker reading it is reading what the match will be scored on.
     /// </summary>
     public static class MatchFit
     {
