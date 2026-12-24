@@ -494,7 +494,7 @@ namespace WrestlingSim.Engine
         {
             double screen = Math.Clamp(minutes / 12.0, 0.25, 1.5);
             double engaged = Math.Clamp(reaction / 60.0, 0.2, 1.6);
-            double voice = talking ? 0.4 + Math.Clamp(w.Charisma, 0, 5) / 5.0 * 0.9 : 1.0;
+            double voice = talking ? 0.4 + PerformerSkills.Talking(w) / 5.0 * 0.9 : 1.0;
             double fresh = Math.Clamp(freshness, 0, 1.2);
 
             double gap = Math.Max(0, Math.Min(reach, Appeal(w)) - w.Overness);

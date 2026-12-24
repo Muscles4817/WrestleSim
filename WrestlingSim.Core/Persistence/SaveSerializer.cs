@@ -528,7 +528,12 @@ namespace WrestlingSim.Persistence
             // them (a generated world holds none). The generated come whole from the save.
             if (dto.Generated is { Count: > 0 } generated)
             {
-                foreach (var g in generated) g.IsGenerated = true;
+                foreach (var g in generated)
+                {
+                    g.IsGenerated = true;
+                    // A save from before traits. The roll is theirs alone, so it is the same every time.
+                    if (g.Traits.Count == 0) Engine.Traits.Roll(g);
+                }
                 var ids = generated.Select(g => g.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var held = dto.Wrestlers.Select(w => w.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 roster = roster.Where(w => !ids.Contains(w.Id) && (dto.World?.Source != Engine.WorldSource.Generated || held.Contains(w.Id)))

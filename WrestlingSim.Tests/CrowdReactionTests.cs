@@ -500,7 +500,7 @@ namespace WrestlingSim.Tests
                 // does. (The 0–100 clamp never binds on this corpus; if it ever does, this
                 // is the right place to find out.)
                 Assert.Equal(bd.Technical + bd.Storytelling + bd.Crowd
-                             + bd.FinishNudge + bd.VarietyNudge + bd.CoherenceNudge,
+                             + bd.FinishNudge + bd.VarietyNudge + bd.CoherenceNudge + bd.TraitNudge,
                              r.FinalScore, 9);
 
                 checkedMatches++;

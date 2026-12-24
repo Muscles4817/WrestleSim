@@ -1,0 +1,34 @@
+@* A person's skill in half stars, small enough to sit in a row. The rating behind it is never
+   shown: the owner asked for stars, with the decimals kept out of sight (24 Dec 2026). *@
+@if (Compact)
+{
+    <span class="nowrap" title="@Words"><span aria-hidden="true">@Short</span><span class="sr-only">@Words</span></span>
+    return;
+}
+<span class="skillstars" role="img" aria-label="@Words" title="@Words">
+    @for (int i = 0; i < 5; i++)
+    {
+        var lit = Math.Clamp(Stars - i, 0, 1);
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="@Mark" class="stars__off" />
+            @if (lit >= 1) { <path d="@Mark" class="stars__on" /> }
+            else if (lit > 0) { <path d="@HalfMark" class="stars__on" /> }
+        </svg>
+    }
+</span>
+
+@code {
+    /// <summary>0–5, as the engine holds it.</summary>
+    [Parameter, EditorRequired] public double Value { get; set; }
+
+    /// <summary>"4½★", for a table, where five drawn stars push the next column off a phone.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private string Short => $"{(Stars >= 1 ? Math.Floor(Stars).ToString("0") : "")}{(Stars % 1 > 0 ? "½" : "")}★";
+
+    private double Stars => Traits.HalfStars(Value);
+    private string Words => $"{Shown.Stars(Stars)} out of 5";
+
+    private const string Mark = "M10 1.4l2.6 5.7 6.2.8-4.6 4.3 1.2 6.1-5.4-3-5.4 3 1.2-6.1L1.2 7.9l6.2-.8z";
+    private const string HalfMark = "M10 1.4v13.9l-5.4 3 1.2-6.1L1.2 7.9l6.2-.8z";
+}

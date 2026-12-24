@@ -392,12 +392,22 @@ namespace WrestlingSim.Engine
         public static void Month(Career career)
         {
             Begin(career);
+
+            // Who shares a locker room: yours, and each rival's. Leaders and troublemakers move
+            // everybody in theirs (Traits.LockerRoom).
+            var company = new Dictionary<string, double>
+            {
+                [""] = Traits.LockerRoom(career.Roster.Where(w => !w.IsRetired && career.ContractOf(w) is not null))
+            };
+            foreach (var r in career.Rivals.Where(r => r.IsActive))
+                company[r.Id] = Traits.LockerRoom(career.Roster.Where(w => !w.IsRetired && r.ContractOf(w)?.IsGuaranteed == true));
+
             foreach (var w in career.Roster.Where(w => !w.IsRetired))
             {
                 // The player hears when one of theirs moves a step of five in the ring.
                 bool yours = career.ContractOf(w) is not null;
                 int before = yours ? InRing(w) / 5 : 0;
-                Step(w, career.CurrentDate);
+                Step(w, career.CurrentDate, company.TryGetValue(career.SignedTo(w)?.Id ?? (yours ? "" : "-"), out var room) ? room : 1);
                 if (!yours) continue;
                 int after = InRing(w) / 5;
                 if (after > before)
@@ -411,7 +421,7 @@ namespace WrestlingSim.Engine
         private static int InRing(Wrestler w) => (int)Math.Round(Math.Clamp(w.RingSkills.GetOverallSkill(), 0, 5) * 20);
 
         /// <summary>One wrestler's month. Returns how far each group moved, in points out of 100.</summary>
-        public static double[] Step(Wrestler w, DateOnly on)
+        public static double[] Step(Wrestler w, DateOnly on, double lockerRoom = 1)
         {
             var moved = new double[Development.Groups];
             if (w.Development is not { } d) return moved;
@@ -432,9 +442,9 @@ namespace WrestlingSim.Engine
                     if (g is SkillGroup.Craft or SkillGroup.Mat && d.Matches > 0)
                         opposition = Math.Clamp(1 + (d.Opposition / d.Matches - level) / 50, 0.6, 1.4);
                     if (d.Hurt) use = 0;
-                    delta = (target - level) * d.Speed[i] * Pace * use * opposition;
+                    delta = (target - level) * d.Speed[i] * Pace * use * opposition * Traits.LearningFactor(w) * lockerRoom;
                 }
-                else delta = -(level - target) * DeclinePace;
+                else delta = -(level - target) * DeclinePace * Traits.DeclineFactor(w);
 
                 if (d.Hurt && g is SkillGroup.Athletic or SkillGroup.Conditioning) delta -= 0.3;
                 Shift(w, d, g, delta);

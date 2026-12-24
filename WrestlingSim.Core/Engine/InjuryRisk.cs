@@ -189,7 +189,8 @@ namespace WrestlingSim.Engine
                  * OpponentRisk(opponent?.Mental?.Psychology ?? 75, opponent?.Mental?.RingIQ ?? 75)
                  * HistoryRisk(wrestler.InjuryHistory, likeliest)
                  * RingRisk(tier)
-                 * AgeRisk(wrestler, on);
+                 * AgeRisk(wrestler, on)
+                 * Traits.InjuryFactor(wrestler, opponent);
         }
 
         /// <summary>

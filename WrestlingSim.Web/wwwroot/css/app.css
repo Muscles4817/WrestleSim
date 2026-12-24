@@ -1710,6 +1710,7 @@ button.step:focus-visible { outline: none; box-shadow: var(--ring); }
 .prow__name  { grid-area: name; font-weight: 700; font-size: 15px;
                display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .prow__why   { grid-area: why; font-size: var(--t-sm); color: var(--muted); }
+.prow__traits { display: block; color: var(--ink-2); }
 
 /* ── Why a name is being offered ───────────────────────────────────────────
    Three of the six bands, not six. A story is the reason to book somebody, a
@@ -2326,6 +2327,16 @@ table.data tr.is-mine td { background: rgba(245, 185, 59, .06); }
 .skillbar__track > i { display: block; height: 100%; background: var(--faint); }
 .skillbar__track > i.is-strong { background: var(--gold); }
 .skillbar > b { flex: 0 0 34px; text-align: right; font-family: var(--display); font-size: 16px; }
+
+.skillrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.skillrow small { display: block; color: var(--muted); }
+.skillstars { display: inline-flex; gap: 2px; flex: none; }
+.skillstars svg { width: 18px; height: 18px; display: block; }
+.trait { padding: 7px 0; border-top: 1px solid var(--line); }
+.panel__title + .trait { border-top: 0; }
+.skillline { display: block; }
+.trait b { display: block; }
+.trait span { color: var(--ink-2); font-size: 14px; }
 
 .warnbox {
   padding: 12px 14px; border-radius: var(--r-sm);

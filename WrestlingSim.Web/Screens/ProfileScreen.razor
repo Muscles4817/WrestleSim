@@ -62,7 +62,7 @@ else
                 @if (w.Region is { } home) { <text> · from @home.Name()</text> }
                 @if (age is { } a) { <text> · @a (@AgeCurve.Band(a).ToLowerInvariant())</text> }
                 @if (w.DebutedIn is { } debut) { <text> · @(today.Year - debut) years in the ring</text> }
-                · @w.Style style
+                · @PerformerSkills.StyleWords(w)
             </span>
             @if (w.Gimmick is { } g)
             {
@@ -79,14 +79,14 @@ else
                 <small><Trend Momentum="w.Momentum" /></small>
             </div>
             <div class="phead__fig">
-                <b>@Shown.Of100(w.RingSkills.GetOverallSkill())</b>
-                <span>In ring</span>
-                <small>out of 100</small>
+                <b>@(w.ExperienceOn(today) is { } xp ? xp.ToString() : "?")</b>
+                <span>Experience</span>
+                <small>@(w.ExperienceOn(today) is { } known ? Traits.ExperienceWord(known) : "not known")</small>
             </div>
             <div class="phead__fig">
-                <b>@Shown.Of100(w.Charisma)</b>
-                <span>Charisma</span>
-                <small>out of 100</small>
+                <b>@w.Physical.Size</b>
+                <span>Size</span>
+                <small>out of 5</small>
             </div>
         </div>
         @if (career is not null)
@@ -131,16 +131,25 @@ else
 
     <div class="pgrid mt">
         <section class="panel">
-            <div class="panel__title">In the ring</div>
+            <div class="panel__title">Skills</div>
+            @foreach (var (label, stars, what) in PerformerSkills.All(w))
+            {
+                <div class="skillrow"><span>@label<small>@what</small></span><SkillStars Value="stars" /></div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__title">Traits</div>
+            <TraitList Wrestler="w" />
+        </section>
+
+        <section class="panel">
+            <div class="panel__title">Styles</div>
             @foreach (var (label, value) in RingSkills(w))
             {
-                <div class="skillbar">
-                    <span>@label</span>
-                    <span class="skillbar__track" aria-hidden="true"><i class="@(value >= 3.5 ? "is-strong" : "")" style="width:@Shown.Of100(value)%"></i></span>
-                    <b>@Shown.Of100(value)</b>
-                </div>
+                <div class="skillrow"><span>@label</span><SkillStars Value="value" /></div>
             }
-            <div class="small muted mt">Out of 100. Gold marks a strength.</div>
+            <div class="small muted mt">Four stars in a style unlocks its trait, five a better one. Four stars in two styles makes a hybrid.</div>
         </section>
 
         <section class="panel">

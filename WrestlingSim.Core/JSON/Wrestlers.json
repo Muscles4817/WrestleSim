@@ -6,8 +6,10 @@
     "DebutedIn": 2013,
     "Overness": 95,
     "Charisma": 4.5,
-    "Promo": {"Delivery": 78, "Improvisation": 76, "Stillness": 76, "RingPresence": 92, "CrowdWork": 90, "SetPiece": 82, "Physicality": 92, "Registers": [{"Register": "Menacing", "Rating": 90}, {"Register": "Arrogant", "Rating": 82}], "Range": 64},
+    "Promo": {"Delivery": 58, "Improvisation": 55, "Stillness": 76, "RingPresence": 92, "CrowdWork": 90, "SetPiece": 92, "Physicality": 92, "Registers": [{"Register": "Menacing", "Rating": 90}, {"Register": "Arrogant", "Rating": 82}], "Range": 64},
     "Style": "Powerhouse",
+    "Traits": ["StarLook", "MasterSeller", "BigMatchPlayer", "Aura"],
+    "PresenceEdge": 0.3,
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Rhea Ripley",
@@ -103,6 +105,7 @@
     "Charisma": 4.7,
     "Promo": {"Delivery": 90, "Improvisation": 92, "Stillness": 88, "RingPresence": 93, "CrowdWork": 88, "SetPiece": 82, "Physicality": 86, "Registers": [{"Register": "Arrogant", "Rating": 93}, {"Register": "Angry", "Rating": 90, "Lean": "Free"}, {"Register": "Funny", "Rating": 85}], "Range": 80},
     "Style": "Brawler",
+    "Traits": ["BigMatchPlayer", "Storyteller", "PlaysTheCrowd"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Becky Lynch",
@@ -198,6 +201,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 80, "Improvisation": 66, "Stillness": 74, "RingPresence": 86, "CrowdWork": 74, "SetPiece": 84, "Physicality": 80, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Emotional", "Rating": 72, "Lean": "Scripted"}], "Range": 64},
     "Style": "Technical",
+    "Traits": ["BigMatchPlayer", "NaturalHeel", "FreakAthlete"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Charlotte Flair",
@@ -291,6 +295,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 74, "Improvisation": 62, "Stillness": 70, "RingPresence": 82, "CrowdWork": 84, "SetPiece": 78, "Physicality": 82, "Registers": [{"Register": "Inspirational", "Rating": 80, "Lean": "Scripted"}, {"Register": "Emotional", "Rating": 74, "Lean": "Scripted"}, {"Register": "Arrogant", "Rating": 64}], "Range": 62},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "NaturalFace", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Bianca Belair",
@@ -384,6 +389,7 @@
     "Charisma": 3.8,
     "Promo": {"Delivery": 60, "Improvisation": 62, "Stillness": 55, "RingPresence": 70, "CrowdWork": 66, "SetPiece": 82, "Physicality": 84, "Registers": [{"Register": "Funny", "Rating": 78, "Lean": "Free"}, {"Register": "Menacing", "Rating": 76}], "Range": 55},
     "Style": "Striker",
+    "Traits": ["HitsForReal", "HardAsNails", "Aura"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Asuka",
@@ -479,6 +485,7 @@
     "Charisma": 4.1,
     "Promo": {"Delivery": 82, "Improvisation": 80, "Stillness": 78, "RingPresence": 82, "CrowdWork": 84, "SetPiece": 82, "Physicality": 74, "Registers": [{"Register": "Arrogant", "Rating": 86}, {"Register": "Funny", "Rating": 82, "Lean": "Free"}, {"Register": "Emotional", "Rating": 76}], "Range": 76},
     "Style": "Technical",
+    "Traits": ["RingGeneral", "Storyteller", "Chameleon", "StarMaker"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Bayley",
@@ -575,6 +582,7 @@
     "Charisma": 3.5,
     "Promo": {"Delivery": 40, "Improvisation": 32, "Stillness": 48, "RingPresence": 55, "CrowdWork": 72, "SetPiece": 66, "Physicality": 76, "Registers": [{"Register": "Emotional", "Rating": 60}, {"Register": "Arrogant", "Rating": 52}], "Range": 38},
     "Style": "HighFlyer",
+    "Traits": ["OneOfAKind", "BigMatchPlayer", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Iyo Sky",
@@ -670,6 +678,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 80, "Improvisation": 72, "Stillness": 78, "RingPresence": 80, "CrowdWork": 76, "SetPiece": 86, "Physicality": 76, "Registers": [{"Register": "Emotional", "Rating": 82}, {"Register": "Arrogant", "Rating": 76}, {"Register": "Funny", "Rating": 74}], "Range": 66},
     "Style": "HighFlyer",
+    "Traits": ["PlaysTheCrowd", "FunnyInCharacter"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Liv Morgan",
@@ -763,6 +772,7 @@
     "Charisma": 2.5,
     "Promo": {"Delivery": 50, "Improvisation": 46, "Stillness": 60, "RingPresence": 48, "CrowdWork": 36, "SetPiece": 56, "Physicality": 76, "Registers": [{"Register": "Cold", "Rating": 64}, {"Register": "Menacing", "Rating": 60}], "Range": 32},
     "Style": "Grappler",
+    "Traits": ["HitsForReal", "Humourless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Shayna Baszler",
@@ -856,6 +866,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 58, "Improvisation": 54, "Stillness": 56, "RingPresence": 62, "CrowdWork": 60, "SetPiece": 62, "Physicality": 82, "Registers": [{"Register": "Angry", "Rating": 62}, {"Register": "Inspirational", "Rating": 58}], "Range": 42},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Raquel Rodriguez",
@@ -951,6 +962,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 82, "Improvisation": 78, "Stillness": 72, "RingPresence": 80, "CrowdWork": 74, "SetPiece": 76, "Physicality": 58, "Registers": [{"Register": "Arrogant", "Rating": 84}, {"Register": "Angry", "Rating": 72}, {"Register": "Emotional", "Rating": 68}], "Range": 66},
     "Style": "HighFlyer",
+    "Traits": ["Storyteller", "FunnyTalker"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Zelina Vega",
@@ -1046,6 +1058,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 64, "Improvisation": 62, "Stillness": 60, "RingPresence": 66, "CrowdWork": 70, "SetPiece": 66, "Physicality": 82, "Registers": [{"Register": "Menacing", "Rating": 66}, {"Register": "Funny", "Rating": 68}], "Range": 54},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "PhysicalComedian", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Piper Niven",
@@ -1142,6 +1155,7 @@
     "Charisma": 2.8,
     "Promo": {"Delivery": 58, "Improvisation": 56, "Stillness": 60, "RingPresence": 58, "CrowdWork": 58, "SetPiece": 60, "Physicality": 64, "Registers": [{"Register": "Emotional", "Rating": 64}, {"Register": "Inspirational", "Rating": 60}], "Range": 48},
     "Style": "HighFlyer",
+    "Traits": ["NaturalFace"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Tegan Nox",
@@ -1238,6 +1252,7 @@
     "Charisma": 2.6,
     "Promo": {"Delivery": 48, "Improvisation": 46, "Stillness": 46, "RingPresence": 52, "CrowdWork": 58, "SetPiece": 56, "Physicality": 62, "Registers": [{"Register": "Funny", "Rating": 52}, {"Register": "Inspirational", "Rating": 50}], "Range": 40},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "TagTeamExpert", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Katana Chance",
@@ -1334,6 +1349,7 @@
     "Charisma": 2.2,
     "Promo": {"Delivery": 46, "Improvisation": 38, "Stillness": 46, "RingPresence": 44, "CrowdWork": 38, "SetPiece": 52, "Physicality": 52, "Registers": [{"Register": "Cold", "Rating": 50}], "Range": 34},
     "Style": "Brawler",
+    "Traits": ["NeedsAGuide", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Elektra Lopez",
@@ -1427,6 +1443,7 @@
     "Charisma": 4.6,
     "Promo": {"Delivery": 88, "Improvisation": 76, "Stillness": 95, "RingPresence": 92, "CrowdWork": 86, "SetPiece": 88, "Physicality": 86, "Registers": [{"Register": "Cold", "Rating": 94}, {"Register": "Arrogant", "Rating": 92}, {"Register": "Menacing", "Rating": 90}], "Range": 62},
     "Style": "Powerhouse",
+    "Traits": ["Aura", "BigMatchPlayer", "Storyteller", "KillerFinish", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Roman Reigns",
@@ -1523,6 +1540,8 @@
     "Charisma": 4.5,
     "Promo": {"Delivery": 92, "Improvisation": 74, "Stillness": 90, "RingPresence": 90, "CrowdWork": 84, "SetPiece": 88, "Physicality": 72, "Registers": [{"Register": "Inspirational", "Rating": 93, "Lean": "Scripted"}, {"Register": "Emotional", "Rating": 90, "Lean": "Scripted"}, {"Register": "Arrogant", "Rating": 78}], "Range": 74},
     "Style": "Technical",
+    "Traits": ["PlaysTheCrowd", "NaturalFace", "BigMatchPlayer", "Storyteller"],
+    "PresenceEdge": 0.4,
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Cody Rhodes",
@@ -1618,6 +1637,7 @@
     "Charisma": 4.8,
     "Promo": {"Delivery": 92, "Improvisation": 90, "Stillness": 90, "RingPresence": 95, "CrowdWork": 96, "SetPiece": 90, "Physicality": 88, "Registers": [{"Register": "Arrogant", "Rating": 95}, {"Register": "Angry", "Rating": 90}, {"Register": "Funny", "Rating": 86}], "Range": 86},
     "Style": "HighFlyer",
+    "Traits": ["Chameleon", "Workhorse", "BigMatchPlayer", "PlaysTheCrowd"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Seth Rollins",
@@ -1714,6 +1734,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 80, "Improvisation": 70, "Stillness": 88, "RingPresence": 80, "CrowdWork": 70, "SetPiece": 82, "Physicality": 88, "Registers": [{"Register": "Menacing", "Rating": 90}, {"Register": "Cold", "Rating": 88}, {"Register": "Emotional", "Rating": 66, "Lean": "Scripted"}], "Range": 55},
     "Style": "Technical",
+    "Traits": ["KillerFinish", "RingGeneral", "NaturalHeel", "FineWine"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Randy Orton",
@@ -1810,6 +1831,8 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 80, "Improvisation": 52, "Stillness": 82, "RingPresence": 76, "CrowdWork": 44, "SetPiece": 70, "Physicality": 72, "Registers": [{"Register": "Cold", "Rating": 84}, {"Register": "Arrogant", "Rating": 78}, {"Register": "Menacing", "Rating": 74}], "Range": 48},
     "Style": "Striker",
+    "Traits": ["HitsForReal", "HardAsNails", "Aura", "RingGeneral", "Humourless"],
+    "PresenceEdge": 1.3,
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Gunther",
@@ -1906,6 +1929,7 @@
     "Charisma": 4.1,
     "Promo": {"Delivery": 86, "Improvisation": 82, "Stillness": 82, "RingPresence": 86, "CrowdWork": 78, "SetPiece": 80, "Physicality": 88, "Registers": [{"Register": "Angry", "Rating": 90}, {"Register": "Arrogant", "Rating": 82}, {"Register": "Inspirational", "Rating": 78}], "Range": 76},
     "Style": "Powerhouse",
+    "Traits": ["KillerFinish", "HardAsNails", "Storyteller", "Imposing"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Drew McIntyre",
@@ -2001,6 +2025,7 @@
     "Charisma": 4.4,
     "Promo": {"Delivery": 88, "Improvisation": 86, "Stillness": 90, "RingPresence": 86, "CrowdWork": 86, "SetPiece": 86, "Physicality": 78, "Registers": [{"Register": "Emotional", "Rating": 94}, {"Register": "Funny", "Rating": 88}, {"Register": "Inspirational", "Rating": 86}], "Range": 86},
     "Style": "Brawler",
+    "Traits": ["Storyteller", "PlaysTheCrowd", "MasterSeller", "FunnyTalker", "PhysicalComedian"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Sami Zayn",
@@ -2097,6 +2122,8 @@
     "Charisma": 4.9,
     "Promo": {"Delivery": 92, "Improvisation": 97, "Stillness": 82, "RingPresence": 98, "CrowdWork": 99, "SetPiece": 84, "Physicality": 80, "Registers": [{"Register": "Arrogant", "Rating": 97}, {"Register": "Funny", "Rating": 88, "Lean": "Free"}], "Range": 72},
     "Style": "Brawler",
+    "Traits": ["FunnyTalker", "PlaysTheCrowd", "NaturalTweener"],
+    "PresenceEdge": -0.6,
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "LA Knight",
@@ -2194,6 +2221,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 86, "Improvisation": 90, "Stillness": 84, "RingPresence": 88, "CrowdWork": 86, "SetPiece": 82, "Physicality": 90, "Registers": [{"Register": "Angry", "Rating": 92}, {"Register": "Funny", "Rating": 88, "Lean": "Free"}, {"Register": "Arrogant", "Rating": 86}], "Range": 84},
     "Style": "Brawler",
+    "Traits": ["FunnyTalker", "Fearless", "Storyteller", "Chameleon"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kevin Owens",
@@ -2290,6 +2318,7 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 62, "Improvisation": 58, "Stillness": 48, "RingPresence": 66, "CrowdWork": 56, "SetPiece": 66, "Physicality": 90, "Registers": [{"Register": "Angry", "Rating": 74}, {"Register": "Menacing", "Rating": 70}], "Range": 40},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "KillerFinish", "Natural"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Bron Breakker",
@@ -2384,6 +2413,7 @@
     "Charisma": 2.9,
     "Promo": {"Delivery": 60, "Improvisation": 52, "Stillness": 58, "RingPresence": 56, "CrowdWork": 54, "SetPiece": 62, "Physicality": 62, "Registers": [{"Register": "Arrogant", "Rating": 64}, {"Register": "Inspirational", "Rating": 50, "Lean": "Scripted"}], "Range": 46},
     "Style": "HighFlyer",
+    "Traits": ["OneOfAKind", "FreakAthlete", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ricochet",
@@ -2480,6 +2510,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 68, "Improvisation": 58, "Stillness": 64, "RingPresence": 64, "CrowdWork": 58, "SetPiece": 66, "Physicality": 62, "Registers": [{"Register": "Arrogant", "Rating": 70}, {"Register": "Funny", "Rating": 62, "Lean": "Scripted"}], "Range": 58},
     "Style": "Grappler",
+    "Traits": ["FreakAthlete", "PhysicalComedian", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Chad Gable",
@@ -2575,6 +2606,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 52, "Improvisation": 62, "Stillness": 48, "RingPresence": 70, "CrowdWork": 82, "SetPiece": 80, "Physicality": 82, "Registers": [{"Register": "Funny", "Rating": 84, "Lean": "Free"}], "Range": 34},
     "Style": "Powerhouse",
+    "Traits": ["PhysicalComedian", "NaturalFace", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Otis",
@@ -2671,6 +2703,7 @@
     "Charisma": 2.4,
     "Promo": {"Delivery": 45, "Improvisation": 40, "Stillness": 35, "RingPresence": 45, "CrowdWork": 60, "SetPiece": 55, "Physicality": 55, "Registers": [{"Register": "Funny", "Rating": 62, "Lean": "Free"}, {"Register": "Angry", "Rating": 45}], "Range": 35},
     "Style": "HighFlyer",
+    "Traits": ["PhysicalComedian", "MasterSeller", "FunnyInCharacter"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Akira Tozawa",
@@ -2764,6 +2797,7 @@
     "Charisma": 1.6,
     "Promo": {"Delivery": 30, "Improvisation": 26, "Stillness": 36, "RingPresence": 34, "CrowdWork": 28, "SetPiece": 44, "Physicality": 62, "Registers": [{"Register": "Angry", "Rating": 40}], "Range": 20},
     "Style": "Powerhouse",
+    "Traits": ["NeedsAGuide", "Imposing"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Von Wagner",
@@ -2858,6 +2892,7 @@
     "Charisma": 4.6,
     "Promo": {"Delivery": 90, "Improvisation": 95, "Stillness": 92, "RingPresence": 95, "CrowdWork": 92, "SetPiece": 82, "Physicality": 80, "Registers": [{"Register": "Angry", "Rating": 94}, {"Register": "Arrogant", "Rating": 92}, {"Register": "Emotional", "Rating": 88}], "Range": 88},
     "Style": "Brawler",
+    "Traits": ["Storyteller", "BigMatchPlayer", "FunnyTalker", "PlaysTheCrowd"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "CM Punk",
@@ -2956,6 +2991,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 72, "Improvisation": 64, "Stillness": 72, "RingPresence": 70, "CrowdWork": 66, "SetPiece": 76, "Physicality": 78, "Registers": [{"Register": "Menacing", "Rating": 74}, {"Register": "Cold", "Rating": 70}, {"Register": "Inspirational", "Rating": 62, "Lean": "Scripted"}], "Range": 55},
     "Style": "Striker",
+    "Traits": ["TagTeamExpert", "RingGeneral"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Damian Priest",
@@ -3050,6 +3086,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 52, "Improvisation": 50, "Stillness": 60, "RingPresence": 70, "CrowdWork": 72, "SetPiece": 78, "Physicality": 82, "Registers": [{"Register": "Menacing", "Rating": 72}, {"Register": "Cold", "Rating": 70, "Lean": "Scripted"}], "Range": 44},
     "Style": "Striker",
+    "Traits": ["OneOfAKind", "Aura", "HitsForReal"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Shinsuke Nakamura",
@@ -3148,6 +3185,7 @@
     "Charisma": 4.4,
     "Promo": {"Delivery": 74, "Improvisation": 62, "Stillness": 72, "RingPresence": 78, "CrowdWork": 70, "SetPiece": 92, "Physicality": 78, "Registers": [{"Register": "Menacing", "Rating": 80}, {"Register": "Arrogant", "Rating": 76}, {"Register": "Cold", "Rating": 72}], "Range": 60},
     "Style": "HighFlyer",
+    "Traits": ["Aura", "SafeHands", "Evergreen"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Finn Balor",
@@ -3246,6 +3284,7 @@
     "Charisma": 3.1,
     "Promo": {"Delivery": 56, "Improvisation": 58, "Stillness": 60, "RingPresence": 70, "CrowdWork": 92, "SetPiece": 66, "Physicality": 76, "Registers": [{"Register": "Emotional", "Rating": 70}, {"Register": "Angry", "Rating": 64}, {"Register": "Inspirational", "Rating": 60}], "Range": 44},
     "Style": "Brawler",
+    "Traits": ["PlaysTheCrowd", "TagTeamExpert", "NaturalFace"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jey Uso",
@@ -3340,6 +3379,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 72, "Improvisation": 70, "Stillness": 66, "RingPresence": 72, "CrowdWork": 70, "SetPiece": 72, "Physicality": 84, "Registers": [{"Register": "Angry", "Rating": 72}, {"Register": "Funny", "Rating": 66, "Lean": "Free"}, {"Register": "Arrogant", "Rating": 68}], "Range": 58},
     "Style": "Brawler",
+    "Traits": ["HitsForReal", "HardAsNails", "Workhorse"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Sheamus",
@@ -3438,6 +3478,7 @@
     "Charisma": 4.6,
     "Promo": {"Delivery": 86, "Improvisation": 88, "Stillness": 72, "RingPresence": 90, "CrowdWork": 92, "SetPiece": 84, "Physicality": 76, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Funny", "Rating": 84}, {"Register": "Inspirational", "Rating": 74}], "Range": 70},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "TagTeamExpert", "FunnyTalker"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Montez Ford",
@@ -3536,6 +3577,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 80, "Improvisation": 82, "Stillness": 72, "RingPresence": 84, "CrowdWork": 86, "SetPiece": 78, "Physicality": 82, "Registers": [{"Register": "Funny", "Rating": 84}, {"Register": "Arrogant", "Rating": 78}, {"Register": "Angry", "Rating": 72}], "Range": 72},
     "Style": "Brawler",
+    "Traits": ["TagTeamExpert", "PhysicalComedian"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jimmy Uso",
@@ -3638,6 +3680,7 @@
     "Charisma": 2.2,
     "Promo": {"Delivery": 46, "Improvisation": 52, "Stillness": 42, "RingPresence": 48, "CrowdWork": 44, "SetPiece": 45, "Physicality": 66, "Registers": [{"Register": "Menacing", "Rating": 55}, {"Register": "Arrogant", "Rating": 50}], "Range": 36},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "FreakAthlete", "KillerFinish"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Bronson Reed",
@@ -3732,6 +3775,7 @@
     "Charisma": 2.6,
     "Promo": {"Delivery": 62, "Improvisation": 50, "Stillness": 58, "RingPresence": 58, "CrowdWork": 48, "SetPiece": 66, "Physicality": 76, "Registers": [{"Register": "Angry", "Rating": 70}, {"Register": "Emotional", "Rating": 66}, {"Register": "Menacing", "Rating": 60}], "Range": 42},
     "Style": "Striker",
+    "Traits": ["HitsForReal", "HardAsNails", "BigMatchPlayer"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ilja Dragunov",
@@ -3830,6 +3874,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 84, "Improvisation": 70, "Stillness": 78, "RingPresence": 82, "CrowdWork": 74, "SetPiece": 82, "Physicality": 76, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Cold", "Rating": 72}], "Range": 64},
     "Style": "Technical",
+    "Traits": ["NaturalHeel", "TagTeamExpert", "FunnyInCharacter"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ludwig Kaiser",
@@ -3925,6 +3970,7 @@
     "Charisma": 3.5,
     "Promo": {"Delivery": 64, "Improvisation": 60, "Stillness": 62, "RingPresence": 64, "CrowdWork": 72, "SetPiece": 70, "Physicality": 68, "Registers": [{"Register": "Funny", "Rating": 68}, {"Register": "Inspirational", "Rating": 58}], "Range": 55},
     "Style": "Powerhouse",
+    "Traits": ["TagTeamExpert", "FunnyTalker"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Angelo Dawkins",
@@ -4020,6 +4066,7 @@
     "Charisma": 3.9,
     "Promo": {"Delivery": 80, "Improvisation": 76, "Stillness": 76, "RingPresence": 80, "CrowdWork": 72, "SetPiece": 74, "Physicality": 62, "Registers": [{"Register": "Arrogant", "Rating": 82}, {"Register": "Cold", "Rating": 70}, {"Register": "Emotional", "Rating": 66}], "Range": 64},
     "Style": "HighFlyer",
+    "Traits": ["BigMatchPlayer", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Carmelo Hayes",
@@ -4118,6 +4165,7 @@
     "Charisma": 2.8,
     "Promo": {"Delivery": 62, "Improvisation": 55, "Stillness": 58, "RingPresence": 62, "CrowdWork": 55, "SetPiece": 60, "Physicality": 60, "Registers": [{"Register": "Arrogant", "Rating": 66}, {"Register": "Angry", "Rating": 58}], "Range": 50},
     "Style": "Brawler",
+    "Traits": ["Chameleon", "NaturalHeel", "KillerFinish"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Baron Corbin",
@@ -4212,6 +4260,7 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 68, "Improvisation": 70, "Stillness": 64, "RingPresence": 66, "CrowdWork": 72, "SetPiece": 68, "Physicality": 56, "Registers": [{"Register": "Funny", "Rating": 74, "Lean": "Free"}, {"Register": "Emotional", "Rating": 62}], "Range": 54},
     "Style": "HighFlyer",
+    "Traits": ["TagTeamExpert", "FunnyTalker", "PlaysTheCrowd"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Xavier Woods",
@@ -4321,6 +4370,7 @@
     "Charisma": 3.7,
     "Promo": {"Delivery": 56, "Improvisation": 48, "Stillness": 52, "RingPresence": 60, "CrowdWork": 66, "SetPiece": 70, "Physicality": 74, "Registers": [{"Register": "Arrogant", "Rating": 64}, {"Register": "Funny", "Rating": 60}], "Range": 46},
     "Style": "Powerhouse",
+    "Traits": ["StarLook", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Giovanni Vinci",
@@ -4415,6 +4465,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 52, "Improvisation": 45, "Stillness": 50, "RingPresence": 52, "CrowdWork": 55, "SetPiece": 60, "Physicality": 60, "Registers": [{"Register": "Inspirational", "Rating": 58}, {"Register": "Funny", "Rating": 50}], "Range": 45},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Axiom",
@@ -4514,6 +4565,7 @@
     "Charisma": 2.7,
     "Promo": {"Delivery": 54, "Improvisation": 50, "Stillness": 54, "RingPresence": 52, "CrowdWork": 50, "SetPiece": 58, "Physicality": 60, "Registers": [{"Register": "Arrogant", "Rating": 54}], "Range": 42},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "Fearless", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Nathan Frazer",
@@ -4612,6 +4664,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 64, "Improvisation": 62, "Stillness": 50, "RingPresence": 62, "CrowdWork": 74, "SetPiece": 76, "Physicality": 76, "Registers": [{"Register": "Funny", "Rating": 74}, {"Register": "Menacing", "Rating": 56}], "Range": 50},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "TagTeamExpert", "Imposing"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ivar",
@@ -4714,6 +4767,7 @@
     "Charisma": 2.9,
     "Promo": {"Delivery": 62, "Improvisation": 60, "Stillness": 60, "RingPresence": 62, "CrowdWork": 66, "SetPiece": 60, "Physicality": 60, "Registers": [{"Register": "Emotional", "Rating": 70}, {"Register": "Inspirational", "Rating": 66}, {"Register": "Funny", "Rating": 64}], "Range": 54},
     "Style": "HighFlyer",
+    "Traits": ["OneOfAKind", "TagTeamExpert", "NaturalFace", "ConsummatePro"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kofi Kingston",
@@ -4823,6 +4877,7 @@
     "Charisma": 2.2,
     "Promo": {"Delivery": 46, "Improvisation": 42, "Stillness": 48, "RingPresence": 44, "CrowdWork": 40, "SetPiece": 52, "Physicality": 55, "Registers": [{"Register": "Arrogant", "Rating": 48}, {"Register": "Cold", "Rating": 45}], "Range": 35},
     "Style": "Brawler",
+    "Traits": ["FunnyTalker", "PhysicalComedian"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Duke Hudson",
@@ -4918,6 +4973,7 @@
     "Charisma": 2.9,
     "Promo": {"Delivery": 66, "Improvisation": 56, "Stillness": 64, "RingPresence": 60, "CrowdWork": 52, "SetPiece": 72, "Physicality": 66, "Registers": [{"Register": "Arrogant", "Rating": 66}, {"Register": "Menacing", "Rating": 60, "Lean": "Scripted"}, {"Register": "Funny", "Rating": 58}], "Range": 46},
     "Style": "Grappler",
+    "Traits": ["FunnyInCharacter", "Storyteller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Tony D'Angelo",
@@ -5012,6 +5068,7 @@
     "Charisma": 2.0,
     "Promo": {"Delivery": 40, "Improvisation": 34, "Stillness": 38, "RingPresence": 42, "CrowdWork": 40, "SetPiece": 56, "Physicality": 72, "Registers": [{"Register": "Angry", "Rating": 52}, {"Register": "Menacing", "Rating": 50}], "Range": 30},
     "Style": "Powerhouse",
+    "Traits": ["TagTeamExpert", "HardAsNails"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Erik",
@@ -5106,6 +5163,7 @@
     "Charisma": 4.8,
     "Promo": {"Delivery": 80, "Improvisation": 80, "Stillness": 72, "RingPresence": 90, "CrowdWork": 92, "SetPiece": 88, "Physicality": 74, "Registers": [{"Register": "Arrogant", "Rating": 90}, {"Register": "Funny", "Rating": 80, "Lean": "Free"}], "Range": 62},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "StarLook", "Natural", "FunnyInCharacter"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Tiffany Stratton",
@@ -5204,6 +5262,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 55, "Improvisation": 45, "Stillness": 58, "RingPresence": 66, "CrowdWork": 52, "SetPiece": 74, "Physicality": 72, "Registers": [{"Register": "Arrogant", "Rating": 64}, {"Register": "Cold", "Rating": 60}, {"Register": "Menacing", "Rating": 58}], "Range": 40},
     "Style": "Powerhouse",
+    "Traits": ["StarLook", "Imposing", "FreakAthlete", "NeedsAGuide"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jade Cargill",
@@ -5298,6 +5357,7 @@
     "Charisma": 4.6,
     "Promo": {"Delivery": 76, "Improvisation": 70, "Stillness": 66, "RingPresence": 84, "CrowdWork": 80, "SetPiece": 82, "Physicality": 92, "Registers": [{"Register": "Arrogant", "Rating": 86}, {"Register": "Funny", "Rating": 74, "Lean": "Free"}], "Range": 58},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Nia Jax",
@@ -5396,6 +5456,7 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 62, "Improvisation": 55, "Stillness": 64, "RingPresence": 62, "CrowdWork": 60, "SetPiece": 66, "Physicality": 62, "Registers": [{"Register": "Inspirational", "Rating": 62}, {"Register": "Emotional", "Rating": 60}], "Range": 48},
     "Style": "Technical",
+    "Traits": ["RingGeneral", "Workhorse", "OneNote"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Lyra Valkyria",
@@ -5490,6 +5551,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 74, "Improvisation": 72, "Stillness": 62, "RingPresence": 72, "CrowdWork": 76, "SetPiece": 74, "Physicality": 50, "Registers": [{"Register": "Funny", "Rating": 84, "Lean": "Free"}, {"Register": "Arrogant", "Rating": 72}], "Range": 48},
     "Style": "Grappler",
+    "Traits": ["FunnyTalker", "PhysicalComedian", "FunnyInCharacter", "MasterSeller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Chelsea Green",
@@ -5584,6 +5646,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 76, "Improvisation": 70, "Stillness": 74, "RingPresence": 76, "CrowdWork": 74, "SetPiece": 74, "Physicality": 70, "Registers": [{"Register": "Emotional", "Rating": 78}, {"Register": "Arrogant", "Rating": 76}, {"Register": "Inspirational", "Rating": 70}], "Range": 62},
     "Style": "HighFlyer",
+    "Traits": ["Natural", "BigMatchPlayer"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Roxanne Perez",
@@ -5682,6 +5745,7 @@
     "Charisma": 3.7,
     "Promo": {"Delivery": 56, "Improvisation": 50, "Stillness": 52, "RingPresence": 72, "CrowdWork": 84, "SetPiece": 70, "Physicality": 84, "Registers": [{"Register": "Inspirational", "Rating": 68}, {"Register": "Emotional", "Rating": 64}], "Range": 46},
     "Style": "Technical",
+    "Traits": ["OneOfAKind", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Stephanie Vaquer",
@@ -5781,6 +5845,7 @@
     "Charisma": 3.5,
     "Promo": {"Delivery": 64, "Improvisation": 56, "Stillness": 66, "RingPresence": 62, "CrowdWork": 52, "SetPiece": 74, "Physicality": 72, "Registers": [{"Register": "Menacing", "Rating": 70}, {"Register": "Cold", "Rating": 64}], "Range": 50},
     "Style": "Striker",
+    "Traits": ["Fearless", "GimmickMatchStar"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Alba Fyre",
@@ -5880,6 +5945,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 52, "Improvisation": 50, "Stillness": 52, "RingPresence": 58, "CrowdWork": 58, "SetPiece": 60, "Physicality": 80, "Registers": [{"Register": "Angry", "Rating": 62}], "Range": 36},
     "Style": "Striker",
+    "Traits": ["HardAsNails", "GimmickMatchStar"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Michin",
@@ -5974,6 +6040,7 @@
     "Charisma": 2.8,
     "Promo": {"Delivery": 46, "Improvisation": 36, "Stillness": 50, "RingPresence": 54, "CrowdWork": 64, "SetPiece": 66, "Physicality": 62, "Registers": [{"Register": "Funny", "Rating": 58}, {"Register": "Arrogant", "Rating": 50}], "Range": 36},
     "Style": "HighFlyer",
+    "Traits": ["KillerFinish", "FunnyInCharacter", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kairi Sane",
@@ -6068,6 +6135,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 72, "Improvisation": 76, "Stillness": 76, "RingPresence": 72, "CrowdWork": 70, "SetPiece": 74, "Physicality": 80, "Registers": [{"Register": "Funny", "Rating": 80, "Lean": "Free"}, {"Register": "Arrogant", "Rating": 74}], "Range": 66},
     "Style": "Striker",
+    "Traits": ["TagTeamExpert", "MasterSeller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Dakota Kai",
@@ -6167,6 +6235,7 @@
     "Charisma": 4.1,
     "Promo": {"Delivery": 72, "Improvisation": 60, "Stillness": 78, "RingPresence": 70, "CrowdWork": 58, "SetPiece": 88, "Physicality": 68, "Registers": [{"Register": "Menacing", "Rating": 80}, {"Register": "Cold", "Rating": 72}], "Range": 46},
     "Style": "Technical",
+    "Traits": ["OneNote", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Isla Dawn",
@@ -6265,6 +6334,7 @@
     "Charisma": 3.8,
     "Promo": {"Delivery": 62, "Improvisation": 54, "Stillness": 60, "RingPresence": 66, "CrowdWork": 58, "SetPiece": 74, "Physicality": 82, "Registers": [{"Register": "Arrogant", "Rating": 64, "Lean": "Scripted"}, {"Register": "Cold", "Rating": 60}], "Range": 50},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Zoey Stark",
@@ -6363,6 +6433,7 @@
     "Charisma": 3.1,
     "Promo": {"Delivery": 58, "Improvisation": 52, "Stillness": 60, "RingPresence": 55, "CrowdWork": 58, "SetPiece": 62, "Physicality": 66, "Registers": [{"Register": "Emotional", "Rating": 62}, {"Register": "Funny", "Rating": 55}], "Range": 50},
     "Style": "HighFlyer",
+    "Traits": ["Fearless", "MasterSeller", "GimmickMatchStar"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Candice LeRae",
@@ -6461,6 +6532,7 @@
     "Charisma": 1.9,
     "Promo": {"Delivery": 38, "Improvisation": 32, "Stillness": 42, "RingPresence": 38, "CrowdWork": 30, "SetPiece": 48, "Physicality": 58, "Registers": [{"Register": "Cold", "Rating": 50}, {"Register": "Menacing", "Rating": 48}], "Range": 30},
     "Style": "Striker",
+    "Traits": ["HitsForReal", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Blair Davenport",
@@ -6555,6 +6627,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 64, "Improvisation": 58, "Stillness": 60, "RingPresence": 66, "CrowdWork": 72, "SetPiece": 72, "Physicality": 62, "Registers": [{"Register": "Funny", "Rating": 66}, {"Register": "Inspirational", "Rating": 66}], "Range": 54},
     "Style": "Technical",
+    "Traits": ["NeedsAGuide", "NaturalFace"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Maxxine Dupri",
@@ -6649,6 +6722,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 72, "Improvisation": 66, "Stillness": 64, "RingPresence": 72, "CrowdWork": 66, "SetPiece": 66, "Physicality": 64, "Registers": [{"Register": "Arrogant", "Rating": 72}, {"Register": "Angry", "Rating": 68}], "Range": 58},
     "Style": "Brawler",
+    "Traits": ["NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Cora Jade",
@@ -6744,6 +6818,7 @@
     "Charisma": 2.5,
     "Promo": {"Delivery": 56, "Improvisation": 52, "Stillness": 52, "RingPresence": 56, "CrowdWork": 50, "SetPiece": 58, "Physicality": 60, "Registers": [{"Register": "Arrogant", "Rating": 62}, {"Register": "Cold", "Rating": 54}], "Range": 46},
     "Style": "Grappler",
+    "Traits": ["NaturalHeel", "FunnyTalker"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jacy Jayne",
@@ -6839,6 +6914,7 @@
     "Charisma": 3.5,
     "Promo": {"Delivery": 62, "Improvisation": 60, "Stillness": 58, "RingPresence": 66, "CrowdWork": 74, "SetPiece": 70, "Physicality": 66, "Registers": [{"Register": "Funny", "Rating": 70}, {"Register": "Inspirational", "Rating": 64}], "Range": 38},
     "Style": "HighFlyer",
+    "Traits": ["OneOfAKind", "FreakAthlete", "KillerFinish"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Sol Ruca",
@@ -6938,6 +7014,7 @@
     "Charisma": 2.0,
     "Promo": {"Delivery": 42, "Improvisation": 36, "Stillness": 40, "RingPresence": 42, "CrowdWork": 38, "SetPiece": 58, "Physicality": 78, "Registers": [{"Register": "Angry", "Rating": 56}, {"Register": "Cold", "Rating": 52}], "Range": 32},
     "Style": "Grappler",
+    "Traits": ["FreakAthlete", "Humourless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ivy Nile",
@@ -7033,6 +7110,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 64, "Improvisation": 56, "Stillness": 54, "RingPresence": 64, "CrowdWork": 70, "SetPiece": 66, "Physicality": 60, "Registers": [{"Register": "Funny", "Rating": 68}, {"Register": "Emotional", "Rating": 64}, {"Register": "Arrogant", "Rating": 58}], "Range": 48},
     "Style": "Grappler",
+    "Traits": ["NaturalFace", "Natural"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Thea Hail",
@@ -7128,6 +7206,7 @@
     "Charisma": 2.4,
     "Promo": {"Delivery": 46, "Improvisation": 40, "Stillness": 48, "RingPresence": 46, "CrowdWork": 44, "SetPiece": 54, "Physicality": 52, "Registers": [{"Register": "Inspirational", "Rating": 48}], "Range": 38},
     "Style": "Striker",
+    "Traits": ["NeedsAGuide"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Karmen Petrovic",
@@ -7223,6 +7302,7 @@
     "Charisma": 2.6,
     "Promo": {"Delivery": 50, "Improvisation": 52, "Stillness": 50, "RingPresence": 52, "CrowdWork": 60, "SetPiece": 54, "Physicality": 58, "Registers": [{"Register": "Inspirational", "Rating": 54}, {"Register": "Funny", "Rating": 52}], "Range": 42},
     "Style": "Technical",
+    "Traits": ["PhysicalComedian"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Wren Sinclair",
@@ -7317,6 +7397,7 @@
     "Charisma": 4.4,
     "Promo": {"Delivery": 84, "Improvisation": 84, "Stillness": 76, "RingPresence": 88, "CrowdWork": 92, "SetPiece": 78, "Physicality": 78, "Registers": [{"Register": "Arrogant", "Rating": 86}, {"Register": "Funny", "Rating": 80}, {"Register": "Angry", "Rating": 74}], "Range": 64},
     "Style": "Striker",
+    "Traits": ["PlaysTheCrowd", "StarLook", "NaturalFace"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Trick Williams",
@@ -7413,6 +7494,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 60, "Improvisation": 52, "Stillness": 50, "RingPresence": 84, "CrowdWork": 94, "SetPiece": 82, "Physicality": 86, "Registers": [{"Register": "Menacing", "Rating": 80}, {"Register": "Inspirational", "Rating": 74}], "Range": 46},
     "Style": "Striker",
+    "Traits": ["Aura", "Fearless", "PlaysTheCrowd", "GimmickMatchStar"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Penta",
@@ -7514,6 +7596,7 @@
     "Charisma": 3.9,
     "Promo": {"Delivery": 82, "Improvisation": 78, "Stillness": 78, "RingPresence": 80, "CrowdWork": 70, "SetPiece": 84, "Physicality": 66, "Registers": [{"Register": "Arrogant", "Rating": 85}, {"Register": "Funny", "Rating": 74}, {"Register": "Angry", "Rating": 68}], "Range": 62},
     "Style": "Powerhouse",
+    "Traits": ["FunnyTalker", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ethan Page",
@@ -7610,6 +7693,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 66, "Improvisation": 70, "Stillness": 60, "RingPresence": 74, "CrowdWork": 84, "SetPiece": 68, "Physicality": 82, "Registers": [{"Register": "Inspirational", "Rating": 74}, {"Register": "Funny", "Rating": 62, "Lean": "Free"}], "Range": 54},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "Natural", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Je'Von Evans",
@@ -7710,6 +7794,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 52, "Improvisation": 54, "Stillness": 56, "RingPresence": 64, "CrowdWork": 72, "SetPiece": 62, "Physicality": 84, "Registers": [{"Register": "Menacing", "Rating": 70}, {"Register": "Arrogant", "Rating": 62}], "Range": 44},
     "Style": "Brawler",
+    "Traits": ["TagTeamExpert", "KillerFinish"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Tama Tonga",
@@ -7806,6 +7891,7 @@
     "Charisma": 2.8,
     "Promo": {"Delivery": 36, "Improvisation": 30, "Stillness": 56, "RingPresence": 54, "CrowdWork": 34, "SetPiece": 64, "Physicality": 82, "Registers": [{"Register": "Menacing", "Rating": 66}], "Range": 24},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "NeedsAGuide"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Talla Tonga",
@@ -7903,6 +7989,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 68, "Improvisation": 64, "Stillness": 58, "RingPresence": 70, "CrowdWork": 76, "SetPiece": 68, "Physicality": 56, "Registers": [{"Register": "Arrogant", "Rating": 72}, {"Register": "Funny", "Rating": 62}], "Range": 56},
     "Style": "Striker",
+    "Traits": ["StarLook", "NeedsAGuide"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "B-Fab",
@@ -7997,6 +8084,7 @@
     "Charisma": 3.8,
     "Promo": {"Delivery": 48, "Improvisation": 42, "Stillness": 46, "RingPresence": 70, "CrowdWork": 80, "SetPiece": 74, "Physicality": 82, "Registers": [{"Register": "Inspirational", "Rating": 64}], "Range": 40},
     "Style": "HighFlyer",
+    "Traits": ["OneOfAKind", "Fearless", "FreakAthlete", "TagTeamExpert"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Rey Fenix",
@@ -8098,6 +8186,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 84, "Improvisation": 84, "Stillness": 78, "RingPresence": 86, "CrowdWork": 84, "SetPiece": 74, "Physicality": 58, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Funny", "Rating": 80, "Lean": "Free"}], "Range": 60},
     "Style": "Brawler",
+    "Traits": ["FunnyTalker", "NaturalHeel", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Grayson Waller",
@@ -8194,6 +8283,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 64, "Improvisation": 56, "Stillness": 62, "RingPresence": 64, "CrowdWork": 58, "SetPiece": 64, "Physicality": 70, "Registers": [{"Register": "Arrogant", "Rating": 64}, {"Register": "Inspirational", "Rating": 62}], "Range": 42},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "Natural"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kelani Jordan",
@@ -8287,6 +8377,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 56, "Improvisation": 50, "Stillness": 56, "RingPresence": 60, "CrowdWork": 50, "SetPiece": 62, "Physicality": 82, "Registers": [{"Register": "Menacing", "Rating": 60}], "Range": 40},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "HitsForReal"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Zaria",
@@ -8384,6 +8475,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 64, "Improvisation": 60, "Stillness": 60, "RingPresence": 64, "CrowdWork": 60, "SetPiece": 62, "Physicality": 58, "Registers": [{"Register": "Arrogant", "Rating": 68}], "Range": 50},
     "Style": "HighFlyer",
+    "Traits": ["Natural", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jackson Drake",
@@ -8480,6 +8572,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 55, "Improvisation": 50, "Stillness": 50, "RingPresence": 55, "CrowdWork": 58, "SetPiece": 62, "Physicality": 58, "Registers": [{"Register": "Arrogant", "Rating": 60}, {"Register": "Funny", "Rating": 55}], "Range": 45},
     "Style": "Technical",
+    "Traits": ["TagTeamExpert", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Brad Baylor",
@@ -8589,6 +8682,7 @@
     "Charisma": 3.1,
     "Promo": {"Delivery": 60, "Improvisation": 58, "Stillness": 54, "RingPresence": 62, "CrowdWork": 64, "SetPiece": 58, "Physicality": 58, "Registers": [{"Register": "Arrogant", "Rating": 64}, {"Register": "Funny", "Rating": 58}], "Range": 46},
     "Style": "HighFlyer",
+    "Traits": ["TagTeamExpert", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ricky Smokes",
@@ -8701,6 +8795,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 78, "Improvisation": 72, "Stillness": 70, "RingPresence": 86, "CrowdWork": 90, "SetPiece": 80, "Physicality": 74, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Fearful", "Rating": 80, "Lean": "Free"}], "Range": 66},
     "Style": "HighFlyer",
+    "Traits": ["NaturalHeel", "FunnyInCharacter", "Storyteller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Dominik Mysterio",
@@ -8801,6 +8896,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 62, "Improvisation": 70, "Stillness": 58, "RingPresence": 70, "CrowdWork": 60, "SetPiece": 64, "Physicality": 86, "Registers": [{"Register": "Menacing", "Rating": 80}, {"Register": "Angry", "Rating": 76}], "Range": 46},
     "Style": "Brawler",
+    "Traits": ["FreakAthlete", "Aura", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jacob Fatu",
@@ -8910,6 +9006,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 56, "Improvisation": 44, "Stillness": 66, "RingPresence": 56, "CrowdWork": 42, "SetPiece": 66, "Physicality": 82, "Registers": [{"Register": "Cold", "Rating": 70}, {"Register": "Menacing", "Rating": 68}], "Range": 40},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "KillerFinish", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Solo Sikoa",
@@ -9006,6 +9103,7 @@
     "Charisma": 3.8,
     "Promo": {"Delivery": 76, "Improvisation": 62, "Stillness": 78, "RingPresence": 82, "CrowdWork": 64, "SetPiece": 74, "Physicality": 84, "Registers": [{"Register": "Menacing", "Rating": 80}, {"Register": "Cold", "Rating": 78}, {"Register": "Arrogant", "Rating": 68}], "Range": 48},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "FreakAthlete", "Aura", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Oba Femi",
@@ -9104,6 +9202,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 42, "Improvisation": 30, "Stillness": 50, "RingPresence": 62, "CrowdWork": 60, "SetPiece": 76, "Physicality": 84, "Registers": [{"Register": "Menacing", "Rating": 72}, {"Register": "Cold", "Rating": 66}], "Range": 40},
     "Style": "Striker",
+    "Traits": ["HitsForReal", "HardAsNails", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Giulia",
@@ -9217,6 +9316,7 @@
     "Charisma": 4.4,
     "Promo": {"Delivery": 84, "Improvisation": 86, "Stillness": 78, "RingPresence": 88, "CrowdWork": 84, "SetPiece": 74, "Physicality": 66, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Funny", "Rating": 80}, {"Register": "Emotional", "Rating": 70}], "Range": 64},
     "Style": "Brawler",
+    "Traits": ["PlaysTheCrowd", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Ricky Saints",
@@ -9317,6 +9417,7 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 64, "Improvisation": 60, "Stillness": 64, "RingPresence": 64, "CrowdWork": 58, "SetPiece": 62, "Physicality": 74, "Registers": [{"Register": "Angry", "Rating": 64}, {"Register": "Inspirational", "Rating": 62}], "Range": 50},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "HardAsNails"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jordynne Grace",
@@ -9411,6 +9512,7 @@
     "Charisma": 4.4,
     "Promo": {"Delivery": 74, "Improvisation": 70, "Stillness": 76, "RingPresence": 78, "CrowdWork": 80, "SetPiece": 90, "Physicality": 82, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Funny", "Rating": 68}], "Range": 52},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "BigMatchPlayer", "Natural", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Logan Paul",
@@ -9509,6 +9611,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 74, "Improvisation": 72, "Stillness": 66, "RingPresence": 74, "CrowdWork": 76, "SetPiece": 64, "Physicality": 74, "Registers": [{"Register": "Arrogant", "Rating": 76}, {"Register": "Angry", "Rating": 68}], "Range": 56},
     "Style": "Brawler",
+    "Traits": ["HitsForReal", "StarLook"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jaida Parker",
@@ -9603,6 +9706,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 64, "Improvisation": 70, "Stillness": 60, "RingPresence": 70, "CrowdWork": 80, "SetPiece": 74, "Physicality": 86, "Registers": [{"Register": "Funny", "Rating": 80, "Lean": "Free"}, {"Register": "Menacing", "Rating": 74}], "Range": 56},
     "Style": "Powerhouse",
+    "Traits": ["Imposing", "FunnyInCharacter"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Rusev",
@@ -9720,6 +9824,7 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 62, "Improvisation": 52, "Stillness": 62, "RingPresence": 62, "CrowdWork": 68, "SetPiece": 70, "Physicality": 72, "Registers": [{"Register": "Emotional", "Rating": 66, "Lean": "Scripted"}, {"Register": "Angry", "Rating": 62}], "Range": 50},
     "Style": "Striker",
+    "Traits": ["Natural", "HitsForReal"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Lola Vice",
@@ -9818,6 +9923,7 @@
     "Charisma": 4.8,
     "Promo": {"Delivery": 94, "Improvisation": 95, "Stillness": 94, "RingPresence": 96, "CrowdWork": 92, "SetPiece": 84, "Physicality": 72, "Registers": [{"Register": "Arrogant", "Rating": 98}, {"Register": "Emotional", "Rating": 88}, {"Register": "Funny", "Rating": 84, "Lean": "Free"}], "Range": 86},
     "Style": "Technical",
+    "Traits": ["NaturalHeel", "FunnyTalker", "Storyteller", "BigMatchPlayer"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "MJF",
@@ -9916,6 +10022,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 84, "Improvisation": 80, "Stillness": 86, "RingPresence": 84, "CrowdWork": 80, "SetPiece": 86, "Physicality": 86, "Registers": [{"Register": "Emotional", "Rating": 92}, {"Register": "Angry", "Rating": 86}, {"Register": "Funny", "Rating": 74}], "Range": 76},
     "Style": "Striker",
+    "Traits": ["Storyteller", "GimmickMatchStar", "NaturalFace", "HardAsNails"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Hangman Adam Page",
@@ -10014,6 +10121,7 @@
     "Charisma": 4.5,
     "Promo": {"Delivery": 90, "Improvisation": 86, "Stillness": 90, "RingPresence": 90, "CrowdWork": 86, "SetPiece": 88, "Physicality": 84, "Registers": [{"Register": "Menacing", "Rating": 92}, {"Register": "Cold", "Rating": 86}, {"Register": "Arrogant", "Rating": 84}], "Range": 76},
     "Style": "Striker",
+    "Traits": ["Aura", "GimmickMatchStar", "OneOfAKind", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Swerve Strickland",
@@ -10128,6 +10236,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 76, "Improvisation": 72, "Stillness": 74, "RingPresence": 78, "CrowdWork": 72, "SetPiece": 84, "Physicality": 76, "Registers": [{"Register": "Funny", "Rating": 80}, {"Register": "Emotional", "Rating": 76}, {"Register": "Arrogant", "Rating": 76}], "Range": 72},
     "Style": "Technical",
+    "Traits": ["OneOfAKind", "BigMatchPlayer", "KillerFinish", "Storyteller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kenny Omega",
@@ -10224,6 +10333,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 66, "Improvisation": 74, "Stillness": 64, "RingPresence": 76, "CrowdWork": 78, "SetPiece": 78, "Physicality": 82, "Registers": [{"Register": "Emotional", "Rating": 76, "Lean": "Free"}, {"Register": "Arrogant", "Rating": 72}], "Range": 60},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "BigMatchPlayer", "OneOfAKind", "Fearless"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Will Ospreay",
@@ -10338,6 +10448,7 @@
     "Charisma": 4.5,
     "Promo": {"Delivery": 76, "Improvisation": 92, "Stillness": 88, "RingPresence": 88, "CrowdWork": 82, "SetPiece": 80, "Physicality": 95, "Registers": [{"Register": "Angry", "Rating": 92}, {"Register": "Menacing", "Rating": 88}, {"Register": "Emotional", "Rating": 80, "Lean": "Free"}], "Range": 72},
     "Style": "Brawler",
+    "Traits": ["GimmickMatchStar", "HardAsNails", "Fearless", "Storyteller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jon Moxley",
@@ -10435,6 +10546,8 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 64, "Improvisation": 58, "Stillness": 72, "RingPresence": 56, "CrowdWork": 48, "SetPiece": 86, "Physicality": 84, "Registers": [{"Register": "Emotional", "Rating": 70}, {"Register": "Cold", "Rating": 62}], "Range": 44},
     "Style": "HighFlyer",
+    "Traits": ["Fearless", "OneOfAKind", "MasterSeller", "GimmickMatchStar", "HardAsNails"],
+    "PresenceEdge": 0.7,
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Darby Allin",
@@ -10532,6 +10645,7 @@
     "Charisma": 3.4,
     "Promo": {"Delivery": 58, "Improvisation": 45, "Stillness": 56, "RingPresence": 72, "CrowdWork": 74, "SetPiece": 78, "Physicality": 64, "Registers": [{"Register": "Arrogant", "Rating": 76}, {"Register": "Funny", "Rating": 60}], "Range": 40},
     "Style": "Technical",
+    "Traits": ["RingGeneral", "BigMatchPlayer", "KillerFinish", "Aura"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kazuchika Okada",
@@ -10629,6 +10743,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 80, "Improvisation": 72, "Stillness": 76, "RingPresence": 86, "CrowdWork": 84, "SetPiece": 88, "Physicality": 72, "Registers": [{"Register": "Arrogant", "Rating": 88}, {"Register": "Emotional", "Rating": 74}], "Range": 62},
     "Style": "Technical",
+    "Traits": ["BigMatchPlayer", "StarLook", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Mercedes Moné",
@@ -10742,6 +10857,7 @@
     "Charisma": 4.5,
     "Promo": {"Delivery": 94, "Improvisation": 84, "Stillness": 86, "RingPresence": 88, "CrowdWork": 84, "SetPiece": 96, "Physicality": 72, "Registers": [{"Register": "Funny", "Rating": 95}, {"Register": "Arrogant", "Rating": 86}, {"Register": "Emotional", "Rating": 80}], "Range": 84},
     "Style": "Brawler",
+    "Traits": ["FunnyInCharacter", "Chameleon", "OneOfAKind", "Storyteller"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Toni Storm",
@@ -10839,6 +10955,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 52, "Improvisation": 50, "Stillness": 50, "RingPresence": 56, "CrowdWork": 60, "SetPiece": 66, "Physicality": 76, "Registers": [{"Register": "Funny", "Rating": 62}, {"Register": "Emotional", "Rating": 56}], "Range": 40},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "HardAsNails"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Kris Statlander",
@@ -10936,6 +11053,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 86, "Improvisation": 86, "Stillness": 92, "RingPresence": 86, "CrowdWork": 70, "SetPiece": 82, "Physicality": 90, "Registers": [{"Register": "Menacing", "Rating": 94}, {"Register": "Cold", "Rating": 86}, {"Register": "Funny", "Rating": 70}], "Range": 72},
     "Style": "Grappler",
+    "Traits": ["Aura", "HitsForReal", "RingGeneral", "Imposing", "FineWine"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Samoa Joe",
@@ -11034,6 +11152,7 @@
     "Charisma": 3.9,
     "Promo": {"Delivery": 76, "Improvisation": 76, "Stillness": 70, "RingPresence": 78, "CrowdWork": 80, "SetPiece": 74, "Physicality": 80, "Registers": [{"Register": "Arrogant", "Rating": 82}, {"Register": "Funny", "Rating": 72, "Lean": "Free"}], "Range": 62},
     "Style": "Technical",
+    "Traits": ["MasterSeller", "Workhorse", "StarMaker"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Nic Nemeth",
@@ -11132,6 +11251,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 52, "Improvisation": 50, "Stillness": 56, "RingPresence": 66, "CrowdWork": 82, "SetPiece": 78, "Physicality": 74, "Registers": [{"Register": "Emotional", "Rating": 64}, {"Register": "Inspirational", "Rating": 60}], "Range": 42},
     "Style": "HighFlyer",
+    "Traits": ["OneOfAKind", "Fearless", "GimmickMatchStar", "TagTeamExpert", "NaturalFace"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jeff Hardy",
@@ -11230,6 +11350,7 @@
     "Charisma": 4.3,
     "Promo": {"Delivery": 84, "Improvisation": 74, "Stillness": 76, "RingPresence": 80, "CrowdWork": 78, "SetPiece": 96, "Physicality": 72, "Registers": [{"Register": "Funny", "Rating": 88}, {"Register": "Emotional", "Rating": 76}, {"Register": "Menacing", "Rating": 70}], "Range": 80},
     "Style": "Brawler",
+    "Traits": ["TagTeamExpert", "GimmickMatchStar", "Chameleon", "FunnyInCharacter"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Matt Hardy",
@@ -11328,6 +11449,7 @@
     "Charisma": 3.3,
     "Promo": {"Delivery": 66, "Improvisation": 62, "Stillness": 64, "RingPresence": 68, "CrowdWork": 56, "SetPiece": 66, "Physicality": 78, "Registers": [{"Register": "Arrogant", "Rating": 70}, {"Register": "Angry", "Rating": 68}], "Range": 50},
     "Style": "Powerhouse",
+    "Traits": ["FreakAthlete", "Imposing"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Moose",
@@ -11425,6 +11547,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 72, "Improvisation": 70, "Stillness": 70, "RingPresence": 72, "CrowdWork": 66, "SetPiece": 66, "Physicality": 64, "Registers": [{"Register": "Arrogant", "Rating": 74}, {"Register": "Funny", "Rating": 62}], "Range": 64},
     "Style": "Technical",
+    "Traits": ["RingGeneral", "TagTeamExpert", "ConsummatePro", "FineWine"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Frankie Kazarian",
@@ -11523,6 +11646,7 @@
     "Charisma": 4.2,
     "Promo": {"Delivery": 86, "Improvisation": 80, "Stillness": 84, "RingPresence": 82, "CrowdWork": 74, "SetPiece": 82, "Physicality": 66, "Registers": [{"Register": "Emotional", "Rating": 86}, {"Register": "Arrogant", "Rating": 80}, {"Register": "Funny", "Rating": 72}], "Range": 72},
     "Style": "HighFlyer",
+    "Traits": ["Storyteller", "OneOfAKind"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Mustafa Ali",
@@ -11621,6 +11745,7 @@
     "Charisma": 3.2,
     "Promo": {"Delivery": 56, "Improvisation": 54, "Stillness": 50, "RingPresence": 60, "CrowdWork": 70, "SetPiece": 62, "Physicality": 74, "Registers": [{"Register": "Inspirational", "Rating": 64}, {"Register": "Arrogant", "Rating": 58}], "Range": 46},
     "Style": "HighFlyer",
+    "Traits": ["FreakAthlete", "OneOfAKind", "Natural"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Leon Slater",
@@ -11717,6 +11842,7 @@
     "Charisma": 3.0,
     "Promo": {"Delivery": 60, "Improvisation": 56, "Stillness": 62, "RingPresence": 58, "CrowdWork": 52, "SetPiece": 58, "Physicality": 74, "Registers": [{"Register": "Angry", "Rating": 66}, {"Register": "Emotional", "Rating": 64}], "Range": 48},
     "Style": "Brawler",
+    "Traits": ["HardAsNails", "TagTeamExpert", "GimmickMatchStar"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Eddie Edwards",
@@ -11813,6 +11939,7 @@
     "Charisma": 3.7,
     "Promo": {"Delivery": 64, "Improvisation": 62, "Stillness": 56, "RingPresence": 68, "CrowdWork": 80, "SetPiece": 74, "Physicality": 70, "Registers": [{"Register": "Funny", "Rating": 66}, {"Register": "Angry", "Rating": 62}], "Range": 50},
     "Style": "HighFlyer",
+    "Traits": ["Fearless", "GimmickMatchStar"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Shotzi Blackheart",
@@ -11910,6 +12037,7 @@
     "Charisma": 3.6,
     "Promo": {"Delivery": 64, "Improvisation": 68, "Stillness": 66, "RingPresence": 66, "CrowdWork": 64, "SetPiece": 62, "Physicality": 78, "Registers": [{"Register": "Angry", "Rating": 66}, {"Register": "Funny", "Rating": 64, "Lean": "Free"}], "Range": 56},
     "Style": "Brawler",
+    "Traits": ["HitsForReal", "HardAsNails"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Jamie Hayter",
@@ -12008,6 +12136,7 @@
     "Charisma": 4.0,
     "Promo": {"Delivery": 80, "Improvisation": 70, "Stillness": 76, "RingPresence": 76, "CrowdWork": 72, "SetPiece": 88, "Physicality": 82, "Registers": [{"Register": "Arrogant", "Rating": 84}, {"Register": "Menacing", "Rating": 76, "Lean": "Scripted"}, {"Register": "Funny", "Rating": 72}], "Range": 68},
     "Style": "Brawler",
+    "Traits": ["StarLook", "NaturalHeel"],
     "PreviousGimmicks": [],
     "Gimmick": {
       "Name": "Blake Monroe",

@@ -157,6 +157,9 @@ namespace WrestlingSim.Models.MatchPlan
         /// </summary>
         public double ExpectationNudge { get; init; }
 
+        /// <summary>Whose traits helped or hurt, and why (<see cref="Engine.Traits.Night"/>).</summary>
+        public IReadOnlyList<Engine.Traits.Note> TraitNotes { get; init; } = [];
+
         /// <summary>
         /// Anybody the match hurt, reported rather than applied. The show layer writes
         /// these down; the engine only says what happened, which is why a match can be
@@ -286,6 +289,9 @@ namespace WrestlingSim.Models.MatchPlan
         /// <summary>What the lone wrestler's resistance was worth. Zero outside a handicap match.</summary>
         public double DefianceNudge  { get; init; }
 
+        /// <summary>What the people in it brought, or did not, for this night and this kind of match.</summary>
+        public double TraitNudge     { get; init; }
+
         /// <summary>What investment was worth, in points of the final score.</summary>
         public double InvestmentPoints => Crowd - CrowdBeforeInvestment;
 
@@ -300,7 +306,8 @@ namespace WrestlingSim.Models.MatchPlan
                 ("Variety",      VarietyNudge),
                 ("Match type",   CoherenceNudge),
                 ("Fall spacing", PacingNudge),
-                ("Defiance",     DefianceNudge)
+                ("Defiance",     DefianceNudge),
+                ("Traits",       TraitNudge)
             }
             .Where(x => Math.Abs(x.Item2) > 0.005)
             .OrderByDescending(x => Math.Abs(x.Item2));

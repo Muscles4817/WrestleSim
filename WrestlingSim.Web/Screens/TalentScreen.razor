@@ -35,7 +35,7 @@
     <div class="field field--wide">
         <label class="field__label" for="talent-q">Search</label>
         <div class="row">
-            <input id="talent-q" class="input" type="search" placeholder="Name or gimmick" style="flex: 1 1 auto; min-width: 0"
+            <input id="talent-q" class="input" type="search" placeholder="Name, gimmick or trait" style="flex: 1 1 auto; min-width: 0"
                    value="@query" @oninput="e => query = e.Value?.ToString() ?? string.Empty" />
             <button class="btn btn--sm filters__toggle" aria-expanded="@filtersOpen" @onclick="() => filtersOpen = !filtersOpen">Filters</button>
         </div>
@@ -151,7 +151,7 @@ else
                             <th class="num col-wide">@Header("Age", "age")</th>
                             <th class="num">@Header("Popularity", "pop")</th>
                             <th class="num">@Header("In ring", "ring")</th>
-                            <th class="num col-wide">@Header("Charisma", "cha")</th>
+                            <th class="num col-wide">@Header("Talking", "cha")</th>
                             <th class="col-wide">Condition</th>
                             @if (career is not null)
                             {
@@ -197,8 +197,8 @@ else
                                 <td class="small muted col-wide nowrap">@StyleLabel(w.Style)</td>
                                 <td class="num col-wide">@(w.AgeOn(Today)?.ToString() ?? "—")</td>
                                 <td class="num @w.CardPosition.Tone()"><strong>@w.OvernessDisplay</strong> <Trend Momentum="w.Momentum" ShowLabel="false" /></td>
-                                <td class="num">@Shown.Of100(w.RingSkills.GetOverallSkill())</td>
-                                <td class="num col-wide">@Shown.Of100(w.Charisma)</td>
+                                <td class="num"><SkillStars Compact="true" Value="PerformerSkills.Ring(w)" /></td>
+                                <td class="num col-wide"><SkillStars Compact="true" Value="PerformerSkills.Talking(w)" /></td>
                                 <td class="small col-wide">@Condition(w)</td>
                                 @if (career is not null)
                                 {
@@ -209,12 +209,12 @@ else
                             }
                             else
                             {
-                                <td class="num">@Shown.Of100(w.RingSkills.HighFlyer)</td>
-                                <td class="num">@Shown.Of100(w.RingSkills.Grappler)</td>
-                                <td class="num">@Shown.Of100(w.RingSkills.Powerhouse)</td>
-                                <td class="num">@Shown.Of100(w.RingSkills.Technical)</td>
-                                <td class="num">@Shown.Of100(w.RingSkills.Brawler)</td>
-                                <td class="num">@Shown.Of100(w.RingSkills.Striker)</td>
+                                <td class="num"><SkillStars Compact="true" Value="w.RingSkills.HighFlyer" /></td>
+                                <td class="num"><SkillStars Compact="true" Value="w.RingSkills.Grappler" /></td>
+                                <td class="num"><SkillStars Compact="true" Value="w.RingSkills.Powerhouse" /></td>
+                                <td class="num"><SkillStars Compact="true" Value="w.RingSkills.Technical" /></td>
+                                <td class="num"><SkillStars Compact="true" Value="w.RingSkills.Brawler" /></td>
+                                <td class="num"><SkillStars Compact="true" Value="w.RingSkills.Striker" /></td>
                                 <td class="num col-wide">@w.Mental.Psychology</td>
                                 <td class="num col-wide">@w.Mental.Selling</td>
                                 <td class="num col-wide">@w.Physical.Stamina</td>
@@ -272,6 +272,7 @@ else
             .Where(w => region == "" || w.Region?.ToString() == region)
             .Where(w => string.IsNullOrWhiteSpace(query)
                      || (w.RingName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
+                     || w.Traits.Any(t => Traits.Name(t).Contains(query, StringComparison.OrdinalIgnoreCase))
                      || (w.RealName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
                      || (w.Gimmick?.PersonaDescriptor?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false));
 
@@ -287,8 +288,8 @@ else
             "name"      => w => w.RingName ?? "",
             "style"     => w => w.Style.ToString(),
             "age"       => w => w.AgeOn(Today) ?? 0,
-            "ring"      => w => w.RingSkills.GetOverallSkill(),
-            "cha"       => w => w.Charisma,
+            "ring"      => w => PerformerSkills.Ring(w),
+            "cha"       => w => PerformerSkills.Talking(w),
             "fee"       => w => career is null ? 0m : Cost(career, w),
             "works"     => w => career is null ? "" : WorksForKey(career, w),
             "flyer"     => w => w.RingSkills.HighFlyer,

@@ -92,7 +92,10 @@ namespace WrestlingSim.Tests
             Nights(career, global, 365);
 
             output.WriteLine(string.Join(" / ", global.Titles.Active.Select(t => $"{t.Name}: {t.Champion?.RingName ?? "vacant"} {t.Prestige:F0}, {t.ReignCount} reigns")));
-            Assert.All(global.Titles.Active, t => Assert.False(t.IsVacant));
+            foreach (var t in global.Titles.Active.Where(t => t.IsVacant))
+                output.WriteLine($"  {t.Name}: {string.Join("; ", t.Lineage.Select(r => $"{r.Won} to {r.Lost} {r.LostAt}"))}");
+            // Somebody hurt or leaving gives a belt up, and it waits for the next monthly big show.
+            Assert.All(global.Titles.Active, t => Assert.True(!t.IsVacant || t.Lineage.Max(r => r.Lost) >= career.CurrentDate.AddDays(-35)));
             Assert.All(global.Titles.Active, t => Assert.True(t.Prestige > 40, $"{t.Name} at {t.Prestige:F0}"));
             // Not a hot potato: a year is a handful of reigns, not dozens.
             Assert.All(global.Titles.Active, t => Assert.InRange(t.ReignCount, 1, 6));

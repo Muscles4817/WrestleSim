@@ -172,7 +172,8 @@ namespace WrestlingSim.Engine
                 formSkill *= lean == form ? 1.05 : 0.85;
 
             double stagingSkill  = p.Staging(staging);
-            double registerSkill = p.Register(register) * OutOfCharacter(w.Gimmick?.Type, register);
+            double registerSkill = p.Register(register) *
+                (register == PromoRegister.Funny && w.Has(Trait.FunnyInCharacter) ? 1.0 : OutOfCharacter(w.Gimmick?.Type, register));
 
             // Combined as a weighted geometric mean, so a real gap anywhere shows: a superb
             // talker asked to brawl, or to be afraid, is not superb at it.
@@ -181,7 +182,8 @@ namespace WrestlingSim.Engine
                                * Math.Pow(Math.Max(1, registerSkill), 0.35);
 
             // Presence: charisma is not talking, but the crowd looks at whoever has it.
-            double expected = Math.Clamp(0.85 * performance + 0.15 * Math.Clamp(w.Charisma, 0, 5) * 20, 0, 100);
+            double expected = Math.Clamp(0.85 * performance + 0.15 * Math.Clamp(w.Charisma, 0, 5) * 20
+                                         + Traits.Promo(w, form, staging, register, natural is not null), 0, 100);
 
             // How far it can swing comes from how weak the leaned-on skill is, whatever the form.
             // Psychology keeps an off-the-cuff promo on the rails, and only an off-the-cuff one.
@@ -213,7 +215,7 @@ namespace WrestlingSim.Engine
         /// it; <c>ATypicalPromoLandsWhereATypicalPromoDid</c> fails when the two part company —
         /// re-measure, do not widen.
         /// </summary>
-        public const double Centring = 0.298;
+        public const double Centring = 0.254;
 
         /// <summary>A promo's value on the 0–5 scale a segment reads.</summary>
         public static double OnSegmentScale(double promo) => Math.Max(0, promo / 20.0 + Centring);

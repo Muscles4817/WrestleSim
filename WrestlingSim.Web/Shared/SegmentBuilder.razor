@@ -1,4 +1,4 @@
-﻿@inject GameState State
+@inject GameState State
 @inject ViewScroll Scroll
 
 <div class="steps">
@@ -127,7 +127,7 @@
                                     <span class="badge badge--sm badge--cost">crossover −@Shown.Whole(BrandIntegrity.CostOf(w))</span>
                                 }
                             </span>
-                            <span class="pick__desc">@w.CharismaLabel · @w.CardPosition.Label()</span>
+                            <span class="pick__desc skillline">Talking <SkillStars Compact="true" Value="PerformerSkills.Talking(w)" /> · Acting <SkillStars Compact="true" Value="PerformerSkills.Acting(w)" /></span>
                             @* The ranking's own reason, but only where it says something worth
                                a line. A promo cares about charisma, which is the line above;
                                a live story or a worn-out pairing is the thing that changes
@@ -176,7 +176,7 @@
                                             <span class="badge badge--sm badge--cost">crossover</span>
                                         }
                                     </span>
-                                    <span class="pick__desc">@w.CharismaLabel · @w.CardPosition.Label()</span>
+                                    <span class="pick__desc skillline">Talking <SkillStars Compact="true" Value="PerformerSkills.Talking(w)" /> · Acting <SkillStars Compact="true" Value="PerformerSkills.Acting(w)" /></span>
                                 </span>
                             </button>
                         }

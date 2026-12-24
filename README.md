@@ -618,7 +618,7 @@ beat is doing, so two wrestlers with the same overall skill produce different ma
 
 | Factor | From | Drives |
 |---|---|---|
-| Connection | Effective overness (stock + momentum), gimmick appeal, **Charisma** | Crowd reaction on every beat, and the crowd ceiling |
+| Connection | Effective overness (stock + momentum), gimmick appeal, **ring presence** (charisma, plus or minus their edge) | Crowd reaction on every beat, and the crowd ceiling |
 | Workrate | Ring skill for the style being worked | Technical score |
 | RingPsych | Psychology, **RingIQ** | Storytelling, whether the match hangs together |
 | Selling | **Selling** | How good the *opponent's* offence looks |
@@ -709,6 +709,7 @@ Each wrestler has:
 
 **Other**
 - Overness (0–100), Momentum (−100…+100), Charisma (0–5), Wrestling Style, Division, Moveset, Signatures
+- Traits and experience, and the four skills shown as stars — see [the wrestler model](docs/wrestler-model.md)
 
 `CardPosition` (Main event → Enhancement) is derived from popularity rather than stored,
 so it can never drift out of sync. The booking screens group by it.
