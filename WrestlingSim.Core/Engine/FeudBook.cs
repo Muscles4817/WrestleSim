@@ -313,6 +313,16 @@ namespace WrestlingSim.Engine
             }).ToList();
         }
 
+        /// <summary>
+        /// Somebody turned, so every rivalry they are in is a different story tonight. The people
+        /// in <paramref name="told"/> have already had it told to them, as a betrayal.
+        /// </summary>
+        public IReadOnlyList<string> Turned(Wrestler who, Alignment from, double payoff, DateOnly on,
+            IReadOnlyList<Wrestler>? told = null) =>
+            For(who).Where(f => f.Level > 0 && !f.Concluded
+                                && !(told is not null && f.Participants.All(told.Contains)))
+                    .SelectMany(f => f.AfterTurn(who, from, payoff, on)).ToList();
+
         /// <summary>People thrown together without it being about any two of them. The heat is split across the pairs.</summary>
         public IReadOnlyList<FeudUpdate> DevelopTogether(IReadOnlyList<Wrestler> people, double heat,
             IEnumerable<FeudHistoryTag>? tags, DateOnly? date)
