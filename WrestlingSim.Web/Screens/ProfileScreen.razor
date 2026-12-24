@@ -1,4 +1,4 @@
-﻿@*
+@*
     One wrestler, everything the game knows about them. Opened from any name.
 
     There was no such screen: a roster row did not open, so "who is this, how good are they,
@@ -26,6 +26,7 @@ else
     <button class="btn btn--sm btn--ghost" @onclick="Back">← Back</button>
 
     <section class="phead mt">
+        <Portrait @key="w" Wrestler="w" Size="fill" Class="phead__photo" />
         <div class="phead__who">
             <div class="phead__badges">
                 <span class="badge @(w.Gimmick?.NaturalAlignment.Badge() ?? "badge--muted")">@(w.Gimmick?.NaturalAlignment.ToString() ?? "No alignment")</span>
@@ -49,11 +50,11 @@ else
                 }
                 @if (w.Injury is { } inj && inj.KeepsOut(today))
                 {
-                    <span class="badge badge--heel">Injured</span>
+                    <span class="badge badge--bad">Injured</span>
                 }
                 @if (career?.BestRivalBid(w) is not null)
                 {
-                    <span class="badge badge--heel">A rival has bid for them</span>
+                    <span class="badge badge--bad">A rival has bid for them</span>
                 }
             </div>
             <h1 class="phead__name">@w.RingName@if (w.IsGenerated) { <span class="gen-mark" title="Made by the game, not a real person">Generated</span> }</h1>

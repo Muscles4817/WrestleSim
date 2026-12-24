@@ -387,7 +387,7 @@ else
                 <span style="color:@brand.Colour">@brand.Name</span>
                 @if (secondary)
                 {
-                    <span class="badge badge--heel">B-show</span>
+                    <span class="badge badge--bad">B-show</span>
                 }
                 <span class="spacer"></span>
                 <span class="small muted">
@@ -423,7 +423,7 @@ else
                 }
                 @if (!career.ShowDefinitions.Any(d => d.Active && d.BrandId == brand.Id))
                 {
-                    <span class="badge badge--heel">no show of its own</span>
+                    <span class="badge badge--bad">no show of its own</span>
                 }
             </div>
 
@@ -772,7 +772,7 @@ else
     {
         >= 85 => "badge--face",
         >= 45 => "badge--gold",
-        _     => "badge--heel"
+        _     => "badge--bad"
     };
 
     private static string IntegrityVariant(double integrity) => integrity switch

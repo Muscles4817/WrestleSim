@@ -6,10 +6,16 @@
     var today = State.Career?.CurrentDate;
     var familiarity = Feud.Familiarity(today);
 }
-<section class="feudcard">
-    <div class="feudcard__top">
-        <span class="feudcard__names">@string.Join(" vs ", Feud.CampNames)</span>
-        <span class="badge badge--cyan">@Rivalries.Name(Feud.Theme)</span>
+<section class="feudcard lv-@Feud.Level">
+    <div class="feudcard__photo">
+        <Faces People="Faces4" />
+        <div class="feudcard__names">
+            @foreach (var (camp, n) in Feud.CampNames.Select((c, n) => (c, n)))
+            {
+                <b>@(n > 0 ? "v " : "")@camp</b>
+            }
+            <small>@Rivalries.Name(Feud.Theme)</small>
+        </div>
     </div>
 
     <RivalryLevel Level="Feud.Level" Progress="Feud.LevelProgress" />
@@ -96,6 +102,11 @@
     [Parameter] public EventCallback OnDropped { get; set; }
 
     private bool dropping;
+
+    /// <summary>One face a side before anybody's partners.</summary>
+    private List<Wrestler> Faces4 => Feud.Camps.Count > 2
+        ? Feud.Camps.Select(c => c.First()).ToList()
+        : Feud.Camps.SelectMany(c => c.Take(2)).ToList();
 
     private string UpperHand => Feud.IsMultiParty ? "No one yet"
         : Feud.UpperHand == 0 ? "Level"

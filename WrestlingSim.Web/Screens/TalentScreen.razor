@@ -157,7 +157,7 @@ else
                             {
                                 <th class="col-wide">@Header(view == TalentView.Yours ? "Deal" : "Works for", "works")</th>
                                 <th class="num">@Header(view == TalentView.Yours ? "Costs" : "Fee a night", "fee")</th>
-                                <th><span class="sr-only">Action</span></th>
+                                <th class="col-wide"><span class="sr-only">Action</span></th>
                             }
                         }
                         else
@@ -181,6 +181,7 @@ else
                         <tr class="@(mine is not null && view != TalentView.Yours ? "is-mine" : "")">
                             <td>
                                 <button class="namecell" @onclick="() => State.OpenProfile(w)">
+                                    <Portrait @key="w" Wrestler="w" />
                                     <strong>@w.RingName</strong>
                                     <span class="small muted">
                                         @(w.Gimmick?.Type.ToString() ?? "No gimmick") · @(w.Division == Division.Womens ? "Women's" : "Men's")
@@ -204,7 +205,7 @@ else
                                 {
                                     <td class="small col-wide">@WorksFor(career, w, mine, regulars)</td>
                                     <td class="num small nowrap">@Fee(career, w, mine)</td>
-                                    <td class="nowrap">@Action(career, w, mine)</td>
+                                    <td class="nowrap col-wide">@Action(career, w, mine)</td>
                                 }
                             }
                             else

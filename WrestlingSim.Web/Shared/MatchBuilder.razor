@@ -582,7 +582,7 @@
                     <span class="pick__body">
                         <span class="pick__name">
                             This is the final match
-                            <span class="badge @(BlowOffWorthIt ? "badge--gold" : "badge--heel")">
+                            <span class="badge @(BlowOffWorthIt ? "badge--gold" : "badge--bad")">
                                 @Shown.Factor(BlowOffPayoff) on the finish
                             </span>
                         </span>
@@ -668,7 +668,7 @@
                             @StipulationRules.Label(stip)
                             @if (stip != Stipulation.None && !earned)
                             {
-                                <span class="badge badge--heel">needs level @StipulationRules.DemandsLevel(stip)</span>
+                                <span class="badge badge--bad">needs level @StipulationRules.DemandsLevel(stip)</span>
                             }
                         </span>
                         @* One span, because .pick__desc is inline and a second one runs on
@@ -1104,7 +1104,7 @@
                                 <span class="pick__body">
                                     <span class="pick__name">
                                         @t.Name
-                                        @if (gate is not null) { <span class="badge badge--heel">@gate</span> }
+                                        @if (gate is not null) { <span class="badge badge--bad">@gate</span> }
                                     </span>
                                     <span class="pick__desc">@t.Description</span>
                                     @if (!string.IsNullOrWhiteSpace(t.BookerTip))

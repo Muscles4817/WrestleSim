@@ -70,9 +70,9 @@
 }
 else
 {
-<div class="score-hero">
-    <div>
-        <div class="score-hero__label">Overall</div>
+<div class="score-hero reveal" style="--d:@((0.3 + Result.Items.Count * 0.28).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))s">
+    <div class="score-hero__big">
+        <div class="score-hero__label">The show</div>
         <div class="score-hero__main @Grades.OfScore(Result.OverallRating).Tone()">@Shown.Whole(Result.OverallRating) <span class="muted">/ 100</span></div>
     </div>
     <div>
@@ -102,12 +102,50 @@ else
     }
 </div>
 
-@* The business, beside the rating and not folded into it. Null in exhibition, which has no
-   promotion to bank anything, and on a career show run before the books were kept. *@
-@if (Result.Finances is { } books)
-{
-    <Takings Finances="books" Verdict="@Result.BusinessVerdict" DailyOverhead="DailyOverhead" Deal="Deal" />
-}
+<div class="panel">
+    <div class="panel__title">How the night went</div>
+    @for (int i = 0; i < Result.Items.Count; i++)
+    {
+        @* Counted, not `IndexOf`. Both copies searched the list for the item to number it —
+           correct, since these are reference-equal instances, but a scan per row to learn
+           something the loop already knows. *@
+        var item = Result.Items[i];
+        <div class="resrow reveal" style="--d:@((0.25 + i * 0.28).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))s">
+            <Faces People="CastOf(i)" Slots="1" />
+            <div>
+                <div class="resrow__name">@LabelOf(item)</div>
+                @if (item.MatchResult is { } fought) { <div class="resrow__won">@string.Join(" & ", fought.WinningSide.Select(w => w.RingName)) won</div> }
+                else if (item.RumbleResult is { } last) { <div class="resrow__won">@last.Winner.RingName won</div> }
+                @* Why it scored what it scored. The position weighting and the fatigue
+                   penalty are the two reasons a well-worked match comes out low, and the
+                   career screen used to show neither. *@
+                <div class="editor-row__sub">
+                    @item.Kind · @item.DurationMinutes min@(Math.Abs(item.PositionWeight - 1) > 0.001 ? $" · {(item.PositionWeight > 1 ? "card position" : "position")} {Shown.Factor(item.PositionWeight)}" : "")
+                    @if (item.FatiguePenaltyApplied)
+                    {
+                        <text> · fatigue −15%</text>
+                    }
+                </div>
+                @foreach (var note in item.Notes)
+                {
+                    <div class="editor-row__sub">@note</div>
+                }
+            </div>
+            <div class="resrow__marks">
+                @if (item.StarRating is { } stars)
+                {
+                    <b>@Shown.StarsShort(stars)</b>
+                    <small class="@Grades.OfStars(stars).Tone()">@Grades.OfStars(stars).Label()</small>
+                }
+                else
+                {
+                    <b class="@Grades.OfScore(item.Score).Tone()">@Shown.Whole(item.Score)</b>
+                    <small>out of 100</small>
+                }
+            </div>
+        </div>
+    }
+</div>
 
 @* What the night did to the audience's patience. Three separate things, said separately:
    the show being like the last few, the slot left half empty, and whose act is wearing.
@@ -219,43 +257,12 @@ else
     </div>
 }
 
-<div class="panel">
-    <div class="panel__title">Card</div>
-    @for (int i = 0; i < Result.Items.Count; i++)
-    {
-        @* Counted, not `IndexOf`. Both copies searched the list for the item to number it —
-           correct, since these are reference-equal instances, but a scan per row to learn
-           something the loop already knows. *@
-        var item = Result.Items[i];
-        <div class="editor-row @(item.FatiguePenaltyApplied ? "is-flagged" : "")">
-            <div class="editor-row__n">@(i + 1)</div>
-            <div>
-                <div class="editor-row__name">@item.Label</div>
-                @* Why it scored what it scored. The position weighting and the fatigue
-                   penalty are the two reasons a well-worked match comes out low, and the
-                   career screen used to show neither. *@
-                <div class="editor-row__sub">
-                    @item.Kind · @item.DurationMinutes min@(Math.Abs(item.PositionWeight - 1) > 0.001 ? $" · {(item.PositionWeight > 1 ? "card position" : "position")} {Shown.Factor(item.PositionWeight)}" : "")
-                    @if (item.FatiguePenaltyApplied)
-                    {
-                        <text> · fatigue −15%</text>
-                    }
-                </div>
-                @foreach (var note in item.Notes)
-                {
-                    <div class="editor-row__sub">@note</div>
-                }
-            </div>
-            <div class="editor-row__tools">
-                @if (item.StarRating is { } stars)
-                {
-                    <Stars Rating="@stars" ShowNumber="false" />
-                }
-                <strong class="tabnum @Grades.OfScore(item.Score).Tone()">@Shown.Whole(item.Score)</strong>
-            </div>
-        </div>
-    }
-</div>
+@* The business, beside the rating and not folded into it. Null in exhibition, which has no
+   promotion to bank anything, and on a career show run before the books were kept. *@
+@if (Result.Finances is { } books)
+{
+    <Takings Finances="books" Verdict="@Result.BusinessVerdict" DailyOverhead="DailyOverhead" Deal="Deal" />
+}
 
 @* Status movement, feud movement and play-by-play exist only for a show run this session — a
    reloaded save keeps the result summary, not the beat-by-beat detail. Injuries above are the
@@ -476,4 +483,14 @@ else
     [Parameter] public decimal DailyOverhead { get; set; }
 
     [Parameter] public TvDeal? Deal { get; set; }
+
+    /// <summary>The card as booked, for the faces. A result remembers names and scores, not people.</summary>
+    [Parameter] public IReadOnlyList<ICardItem>? Card { get; set; }
+
+    private IReadOnlyList<Wrestler> CastOf(int i) =>
+        Card is { } card && card.Count == Result.Items.Count ? card[i].Wrestlers : [];
+
+    /// <summary>The label without its number: the list is already in order.</summary>
+    private static string LabelOf(CardItemResult item) =>
+        System.Text.RegularExpressions.Regex.Replace(item.Label, @"^\d+\. ", "");
 }

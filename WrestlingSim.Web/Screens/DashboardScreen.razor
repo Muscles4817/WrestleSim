@@ -17,13 +17,60 @@ else
 {
     var needs = Needs(career).ToList();
 
+    @* The next show first and biggest: it is what the whole week is for. Under it the card so
+       far, face by face, so an empty night looks empty. *@
+    @if ((career.Due.FirstOrDefault() ?? career.NextShow) is { } next)
+    {
+        var projection = next.IsBooked && !next.IsLoopOnly ? career.Projection(next) : null;
+        var left = next.RuntimeMinutes - next.BookedMinutes;
+        <section class="hero">
+            <div class="hero__text">
+                <small>@When(career, next) · @next.TypeLabel.ToLowerInvariant()@(string.IsNullOrWhiteSpace(next.Venue) ? "" : $" · {next.Venue}")</small>
+                <h1>@next.Name</h1>
+                <p>
+                    @if (next.HasRoadRun && next.Card.Count == 0) { <text>A run of @next.Loop!.Towns towns.</text> }
+                    else if (next.Card.Count == 0) { <text>Nothing booked. @next.RuntimeMinutes minutes to fill.</text> }
+                    else if (left > 0) { <text>@next.Card.Count booked, @left minutes left to fill.</text> }
+                    else { <text>@next.Card.Count booked, and it is full.</text> }
+                    @if (projection is { HadCard: true } p) { <text> @Money.Percent(p.Fill) of the house sold, making <span class="@Money.Tone(p.Net)">@Money.Signed(p.Net)</span>.</text> }
+                </p>
+                <div class="row">
+                    <button class="btn btn--primary btn--go" @onclick="() => State.OpenShow(next)">@(next.IsBooked ? "Open the card" : "Book the card")</button>
+                    <button class="btn btn--ghost btn--go" @onclick="() => State.Go(Screen.Calendar)">Calendar</button>
+                </div>
+            </div>
+            <div class="hero__faces">
+                <Faces People="HeroFaces(career, next)" />
+            </div>
+            @if (next.Card.Count > 0)
+            {
+                <div class="strip" aria-hidden="true">
+                    @foreach (var item in next.Card)
+                    {
+                        <span class="strip__bit lv-@State.FeudBook.Among(item.Wrestlers).Select(f => f.Level).DefaultIfEmpty(0).Max() @(item is SegmentModel ? "is-talk" : "")" style="flex-grow:@Math.Max(1, item.DurationMinutes)"></span>
+                    }
+                    @if (left > 0) { <span class="strip__bit is-free" style="flex-grow:@left"></span> }
+                </div>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="hero">
+            <div class="hero__text">
+                <h1>Nothing on the calendar</h1>
+                <div class="row"><button class="btn btn--primary btn--go" @onclick="() => State.Go(Screen.Calendar)">Put a show on it</button></div>
+            </div>
+        </section>
+    }
+
     <div class="layout">
         <div class="layout__main">
             <section class="panel">
                 <div class="panel__title">Needs you</div>
                 @if (needs.Count == 0)
                 {
-                    <div class="small muted">Nothing is waiting on you. Advance the clock, or get ahead on the next card.</div>
+                    <div class="muted">Nothing is waiting on you. Advance the clock, or get ahead on the next card.</div>
                 }
                 <div class="needs">
                     @foreach (var n in needs)
@@ -39,53 +86,23 @@ else
             </section>
 
             <section class="panel">
-                @if ((career.Due.FirstOrDefault() ?? career.NextShow) is { } next)
+                <div class="panel__title">
+                    Rivalries
+                    <span class="spacer"></span>
+                    <button class="btn btn--sm btn--ghost" @onclick="() => State.Go(Screen.Feuds)">All of them</button>
+                </div>
+                @{ var hot = State.FeudBook.All.Where(f => f.Level > 0).OrderByDescending(f => f.Level).ThenByDescending(f => f.LevelProgress).Take(4).ToList(); }
+                @if (hot.Count == 0)
                 {
-                    var projection = next.IsBooked && !next.IsLoopOnly ? career.Projection(next) : null;
-                    <div class="panel__title">
-                        Next show
-                        <span class="spacer"></span>
-                        <span class="small muted">@next.Date.ToString("ddd d MMM") · @next.TypeLabel@(string.IsNullOrWhiteSpace(next.Venue) ? "" : $" · {next.Venue}")</span>
-                    </div>
-                    <div class="kpis kpis--inpanel">
-                        <div class="kpi">
-                            <span class="kpi__key">@next.Name</span>
-                            <span class="kpi__val">@next.BookedMinutes of @next.RuntimeMinutes min</span>
-                            <span class="kpi__sub">@next.Card.Count item@(next.Card.Count == 1 ? "" : "s") booked</span>
-                            <span class="kpi__bar" aria-hidden="true"><i style="width:@(Math.Min(100, next.BookedMinutes * 100 / Math.Max(1, next.RuntimeMinutes)))%"></i></span>
-                        </div>
-                        @if (projection is { HadCard: true } p)
-                        {
-                            <div class="kpi">
-                                <span class="kpi__key">Expected house</span>
-                                <span class="kpi__val">@Money.Percent(p.Fill)</span>
-                                <span class="kpi__sub">@p.Attendance.ToString("N0") of @p.Capacity.ToString("N0")</span>
-                            </div>
-                            <div class="kpi">
-                                <span class="kpi__key">Expected result</span>
-                                <span class="kpi__val @Money.Tone(p.Net)">@Money.Signed(p.Net)</span>
-                                <span class="kpi__sub">after fees and the hall</span>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="kpi">
-                                <span class="kpi__key">Expected house</span>
-                                <span class="kpi__val muted">—</span>
-                                <span class="kpi__sub">Book a card to see what it sells.</span>
-                            </div>
-                        }
-                    </div>
-                    <div class="row mt">
-                        <button class="btn btn--primary" @onclick="() => State.OpenShow(next)">@(next.IsBooked ? "Open the card" : "Book the card")</button>
-                        <button class="btn btn--ghost" @onclick="() => State.Go(Screen.Calendar)">Calendar</button>
-                    </div>
+                    <div class="muted">None yet. Any match, promo or attack between two people can start one.</div>
                 }
-                else
+                @foreach (var feud in hot)
                 {
-                    <div class="panel__title">Next show</div>
-                    <div class="small muted">Nothing is on the calendar.</div>
-                    <div class="row mt"><button class="btn btn--primary" @onclick="() => State.Go(Screen.Calendar)">Put a show on the calendar</button></div>
+                    <button class="rivrow lv-@feud.Level" @onclick="() => State.Go(Screen.Feuds)">
+                        <b>@feud.Level</b>
+                        <span class="rivrow__who"><strong>@string.Join(" v ", feud.CampNames)</strong><small>@Rivalries.Advice(feud, career.CurrentDate)</small></span>
+                        <Faces People="feud.Camps.Select(c => c.First()).ToList()" />
+                    </button>
                 }
             </section>
 
@@ -143,13 +160,11 @@ else
                 @foreach (var w in yours)
                 {
                     var who = w;
-                    <div class="kv">
-                        <span><button class="namelink" style="color: var(--ink); font-weight: 600" @onclick="() => State.OpenProfile(who)">@w.RingName</button></span>
-                        <span>
-                            <span class="small @(StatusTone(career, w))">@Status(career, w)</span>
-                            <strong class="tabnum @w.CardPosition.Tone()">&nbsp; @w.OvernessDisplay</strong>
-                        </span>
-                    </div>
+                    <button class="whorow" @onclick="() => State.OpenProfile(who)">
+                        <Portrait @key="who" Wrestler="who" />
+                        <span><strong>@w.RingName</strong><small class="@(StatusTone(career, w))">@(Status(career, w) is { Length: > 0 } st ? st : w.Gimmick?.NaturalAlignment.Label())</small></span>
+                        <b class="tabnum">@w.OvernessDisplay</b>
+                    </button>
                 }
             </section>
 
@@ -188,7 +203,7 @@ else
                                 <span class="@(title.IsVacant ? "muted" : "")">@(title.CurrentReign?.ChampionName ?? "Vacant")</span>
                             }
                         </span>
-                        <span class="small muted">@title.Name@(title.CurrentReign is { } r ? $" · {r.LengthLabel(career.CurrentDate)}" : "")</span>
+                        <span class="small muted">@Shown.TitleName(title.Name, career.Promotion.Name)@(title.CurrentReign is { } r ? $" · {r.LengthLabel(career.CurrentDate)}" : "")</span>
                     </div>
                 }
             </section>
@@ -197,6 +212,23 @@ else
 }
 
 @code {
+    private static string When(Career career, ScheduledShow show) => career.DaysUntil(show) switch
+    {
+        <= 0 => "Tonight",
+        1    => "Tomorrow",
+        var d and < 7 => $"{show.Date:dddd}, in {d} days",
+        _    => show.Date.ToString("dddd d MMMM")
+    };
+
+    /// <summary>Whoever closes the show; before there is a card, whoever people would come to see.</summary>
+    private static List<Wrestler> HeroFaces(Career career, ScheduledShow show)
+    {
+        var closing = show.Card.LastOrDefault()?.Wrestlers.Take(3).ToList();
+        return closing is { Count: > 0 } ? closing
+            : career.Contracts.Select(c => career.FindWrestler(c.WrestlerId)).OfType<Wrestler>()
+                .OrderByDescending(w => w.EffectiveOverness).Take(3).ToList();
+    }
+
     private sealed record Need(string Kind, string Tone, string Text, string Action, Action Act);
 
     /// <summary>

@@ -1,0 +1,19 @@
+@* The people in something, side by side: one photo each, the billed sides first. Four at most,
+   because a fifth face at this size is a stripe. *@
+<span class="faces" aria-hidden="true">
+    @foreach (var w in People.Take(4))
+    {
+        <Portrait @key="w" Wrestler="w" Size="fill" />
+    }
+    @for (int i = People.Count; i < Slots; i++)
+    {
+        <span class="portrait portrait--fill portrait--empty"></span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Wrestler> People { get; set; } = [];
+
+    /// <summary>How many places to draw at least, so an uncast match still shows its shape.</summary>
+    [Parameter] public int Slots { get; set; }
+}

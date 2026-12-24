@@ -48,7 +48,7 @@ else
                 <section class="panel belt">
                     <div class="belt__head">
                         <div>
-                            <div class="belt__name">@ShortName(title.Name, career.Promotion.Name)</div>
+                            <div class="belt__name">@Shown.TitleName(title.Name, career.Promotion.Name)</div>
                             <div class="small muted">
                                 <span class="badge badge--gold">@title.TierLabel</span>
                                 @if (title.IsTagTitle) { <span class="badge">@(title.SideSize == 3 ? "Trios" : "Tag team")</span> }
@@ -208,7 +208,7 @@ else
                     {
                         <div class="kv">
                             <span>
-                                @ShortName(title.Name, career.Promotion.Name)
+                                @Shown.TitleName(title.Name, career.Promotion.Name)
                                 <div class="small muted">@title.TierLabel · @title.ReignCount reign@(title.ReignCount == 1 ? "" : "s") · retired @(title.RetiredOn?.ToString("MMM yyyy") ?? "—")</div>
                             </span>
                             <button class="btn btn--sm" @onclick="() => State.ReviveTitleAsync(title)">Revive</button>
@@ -235,9 +235,6 @@ else
         newName = "";
     }
 
-    /// <summary>"Probe Wrestling World Heavyweight Championship" reads as "World Heavyweight Championship" on its own promotion's page.</summary>
-    private static string ShortName(string name, string promotion) =>
-        name.StartsWith(promotion + " ", StringComparison.OrdinalIgnoreCase) ? name[(promotion.Length + 1)..] : name;
 
     /// <summary>Matches the badge on each belt, so the picker and the list agree.</summary>
     private static string TierLabel(TitleTier tier) => tier switch

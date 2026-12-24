@@ -3,9 +3,9 @@
 {
     <details class="rrecord">
         <summary>
-            <span class="rrecord__level @(r.PeakLevel >= 8 ? "rlevel__n--top" : "")">@r.PeakLevel</span>
+            <span class="rrecord__level lv-@r.PeakLevel">@r.PeakLevel</span>
             <span class="rrecord__body">
-                <strong>@string.Join(" vs ", r.Names)</strong>
+                <strong>@string.Join(" v ", r.Names)</strong>
                 <span class="small muted">@Rivalries.Name(r.Theme)@(When(r))</span>
             </span>
         </summary>

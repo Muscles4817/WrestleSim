@@ -28,7 +28,7 @@ else if (show.HasRun)
 
     @* One report, shared with the exhibition screen. See ShowReport for what the two
        copies had each stopped showing. *@
-    <ShowReport Result="result" Today="@show.Date" DailyOverhead="career.DailyOverhead" Deal="career.Television" />
+    <ShowReport Result="result" Today="@show.Date" DailyOverhead="career.DailyOverhead" Deal="career.Television" Card="show.Card" />
 
     <div class="wizard-bar">
         <button class="btn btn--ghost" @onclick="() => State.Go(Screen.Dashboard)">← Home</button>
@@ -159,100 +159,46 @@ else if (mode == Mode.BookLoop)
 }
 else
 {
-    @* ── Card sheet ──────────────────────────────────────────────────────── *@
-    @* The date first and as a tile. The first thing a booker needs to know is which night
-       this is and how much of it is still empty, and both of those used to be an eleven-pixel
-       amber eyebrow above the show's name. *@
-    <div class="showhead">
-        <div class="showhead__when">
-            <div class="showhead__dow">@show.Date.ToString("ddd")</div>
-            <div class="showhead__day">@show.Date.Day</div>
-            <div class="showhead__month">@show.Date.ToString("MMM")</div>
-        </div>
-
-        <div class="showhead__body">
-            <div class="showhead__tags">
-                <span class="badge @TypeBadge(show.Type)">@show.TypeLabel</span>
-                @if (career.Brands.Active)
-                {
-                    <span class="badge @(career.BrandOfShow(show) is null ? "badge--muted" : "badge--cyan")">
-                        @(career.BrandOfShow(show)?.Name ?? "Both brands")
-                    </span>
-                }
-                <span class="badge badge--muted">@Countdown(career, show)</span>
-            </div>
-            <div class="showhead__name">@show.Name</div>
-            <div class="showhead__where">
-                @(string.IsNullOrWhiteSpace(show.Venue) ? "No venue set" : show.Venue)
-                · @show.Date.ToString("dddd d MMMM yyyy")
-            </div>
-        </div>
-
-        <div class="showhead__stats">
-            <div class="showstat">
-                <div class="showstat__key">On the card</div>
-                <div class="showstat__val">@show.Card.Count<span class="muted"> / @career.Promotion.TypicalCardSizeFor(show.Type)</span></div>
-            </div>
-        </div>
-    </div>
-
-    @* What the card does, while it can still be changed: the four numbers a booker builds
-       towards, at the top and updating as the card does. The full breakdown is in the rail. *@
+    @* ── The show ────────────────────────────────────────────────────────────
+       A running order, read the way a show is: when each thing starts, how long it gets and
+       who is in it. Rows are as tall as they are long, and the only colour on the page is how
+       hot the rivalry behind each one is, so a cold card looks cold. *@
     var forecast = show.IsBooked && !show.IsLoopOnly ? career.Projection(show) : null;
-    <section class="kpis" aria-label="What this card will do">
-        <div class="kpi">
-            <span class="kpi__key">Time filled</span>
-            <span class="kpi__val @(show.IsOverrunning ? "grade--poor" : "")">@show.BookedMinutes of @show.RuntimeMinutes min</span>
-            <span class="kpi__bar" aria-hidden="true"><i style="width:@(Math.Min(100, show.BookedMinutes * 100 / Math.Max(1, show.RuntimeMinutes)))%"></i></span>
+    var over = show.BookedMinutes - show.RuntimeMinutes;
+    bool canRun = show.IsRunnable && HurtOnCard(show).Count == 0 && career.UnavailableOnCard(show).Count == 0;
+
+    <header class="nighthead">
+        <div class="nighthead__who">
+            <small>@show.Date.ToString("dddd d MMMM") · @show.TypeLabel.ToLowerInvariant() · @Countdown(career, show).ToLowerInvariant()@(career.Brands.Active ? $" · {career.BrandOfShow(show)?.Name ?? "both brands"}" : "")</small>
+            <h1>@show.Name</h1>
         </div>
-        @if (forecast is { HadCard: true } f)
+        <dl class="figs">
+            <div><dt>House</dt><dd>@(forecast is { HadCard: true } f ? Money.Percent(f.Fill) : "—")</dd></div>
+            <div><dt>Wrestlers' fees</dt><dd>@(forecast is { HadCard: true } g ? Money.Format(g.Talent) : "—")</dd></div>
+            <div><dt>Night makes</dt><dd class="@(forecast is { HadCard: true } t ? Money.Tone(t.Net) : "")">@(forecast is { HadCard: true } n ? Money.Signed(n.Net) : "—")</dd></div>
+        </dl>
+    </header>
+
+    <div class="booking">
+    <div class="booking__main">
+
+        @if (show.Card.Count > 0)
         {
-            <div class="kpi">
-                <span class="kpi__key">Expected house</span>
-                <span class="kpi__val">@f.Attendance.ToString("N0") of @f.Capacity.ToString("N0")</span>
-                <span class="kpi__sub">@Money.Percent(f.Fill)@(f.Draws.FirstOrDefault() is { } top ? $", sold on {top.Label}" : "")</span>
+            <div class="strip" aria-hidden="true">
+                @foreach (var item in show.Card)
+                {
+                    <span class="strip__bit lv-@HeatOf(item) @(item is SegmentModel ? "is-talk" : "")" style="flex-grow:@Math.Max(1, item.DurationMinutes)"></span>
+                }
+                @if (over < 0) { <span class="strip__bit is-free" style="flex-grow:@(-over)"></span> }
             </div>
-            <div class="kpi">
-                <span class="kpi__key">Wrestlers' fees</span>
-                <span class="kpi__val">@Money.Format(f.Talent)</span>
-                <span class="kpi__sub">@show.Card.SelectMany(i => i.Wrestlers).Distinct().Count() people on the card</span>
-            </div>
-            <div class="kpi">
-                <span class="kpi__key">Expected result</span>
-                <span class="kpi__val @Money.Tone(f.Net)">@Money.Signed(f.Net)</span>
-                <span class="kpi__sub">after the fees and the hall</span>
+            <div class="strip__words">
+                <span>@show.BookedMinutes of @show.RuntimeMinutes minutes</span>
+                <span class="@(over > 0 ? "grade--poor" : "muted")">@(over > 0 ? $"{over} over" : over == 0 ? "full" : $"{-over} left")</span>
             </div>
         }
         else
         {
-            <div class="kpi">
-                <span class="kpi__key">Expected house</span>
-                <span class="kpi__val muted">—</span>
-                <span class="kpi__sub">Book a match to see what the card sells.</span>
-            </div>
-        }
-    </section>
-
-    @* Two columns from 1100px: the running order is the work and takes the space, and the
-       details, the warnings and the button that runs the night become a rail that follows you
-       down a long card. Stacked, a desktop booker scrolled past a three-field form every time
-       they wanted the thing they came to edit. *@
-    <div class="booking">
-    <div class="booking__main">
-
-    <div class="panel">
-        <div class="panel__title">
-            Running order
-            <span class="spacer"></span>
-            <span class="small muted">
-                @show.Card.Count of about @career.Promotion.TypicalCardSizeFor(show.Type) expected
-            </span>
-        </div>
-
-        @if (show.Card.Count == 0)
-        {
             <div class="empty">
-                <div class="empty__mark">▦</div>
                 @if (show.HasRoadRun)
                 {
                     <text>
@@ -260,47 +206,50 @@ else
                         @show.Loop!.Cast.Count of them. No card, because nobody is filming it.
                     </text>
                 }
-                else if (show.Type == ShowType.HouseShow)
-                {
-                    <text>Nothing booked yet. Add a match, or send them out on a run of towns.</text>
-                }
                 else
                 {
-                    <text>Nothing booked yet. Add a match or a segment below.</text>
-                }
-                @if (!show.HasRoadRun)
-                {
-                    <div class="mt">
-                        <button class="btn btn--sm" @onclick="() => Suggest(career, show)">Suggest a card</button>
-                        <div class="small muted mt">The booker the other promotions use, on your roster: who works, who wins and how, written in full. Keep it, change any of it, or clear it.</div>
-                    </div>
+                    <p><strong>@show.RuntimeMinutes minutes to fill.</strong></p>
+                    <p>As many matches or as much talking as you like, in any order.@(show.Type == ShowType.HouseShow ? " Or send them out on a run of towns." : "")</p>
+                    <button class="btn mt" @onclick="() => Suggest(career, show)">Suggest a card</button>
+                    <p class="small muted mt">Filled in for you from your roster. Keep it, change any of it, or clear it.</p>
                 }
             </div>
         }
 
+        <div class="order">
+        @{ int clock = 0; }
         @foreach (var item in show.Card)
         {
             var i = show.Card.IndexOf(item);
+            var heat = HeatOf(item);
+            var starts = clock;
+            clock += item.DurationMinutes;
             var fatigued = i > 0 && show.Card[i - 1].Kind == item.Kind;
+            var planned = item as BookedMatch;
+            var cast = planned is null || planned.Plan.Sides.All(x => x.IsComplete);
+            var outlook = planned is null ? null : MatchOutlook.For(planned, career, show);
+            var isOpen = expanded == i;
 
-            <div class="editor-row card-row @(fatigued ? "is-flagged" : "") @(item.IsComplete ? "" : "is-draft")"
-                 draggable="true"
-                 @ondragstart="() => dragItem = i"
-                 @ondragover:preventDefault="true"
-                 @ondrop="() => DropItem(show, i)">
-                <div class="editor-row__n">@(i + 1)</div>
-                <div>
-                    @* A match draws its corners, so an uncast one still shows its shape. The
-                       empty ones are buttons: tap a corner, then tap a name in the roster. *@
-                    @if (item is BookedMatch planned)
-                    {
+            <article class="seg lv-@heat @(item is SegmentModel ? "is-talk" : "") @(isOpen ? "is-open" : "") @(item.IsComplete ? "" : "is-draft")"
+                     style="--mins:@item.DurationMinutes"
+                     draggable="true"
+                     @ondragstart="() => dragItem = i"
+                     @ondragover:preventDefault="true"
+                     @ondrop="() => DropItem(show, i)">
+                <div class="seg__time"><b>@ClockAt(starts)</b><small>@(item.DurationMinutes > 0 ? $"{item.DurationMinutes} min" : "")</small></div>
+
+                @* A match nobody is in yet draws its corners: tap one, then tap a name. *@
+                @if (planned is not null && !cast)
+                {
+                    <div class="seg__who">
+                        <small>@Billing(career, show, i)</small>
                         <div class="corners">
                             @for (int sideIndex = 0; sideIndex < planned.Plan.Sides.Count; sideIndex++)
                             {
                                 int si = sideIndex;
                                 var side = planned.Plan.Sides[si];
 
-                                if (si > 0) { <span class="corners__vs">vs</span> }
+                                if (si > 0) { <span class="corners__vs">v</span> }
 
                                 @foreach (var member in side.Members)
                                 {
@@ -313,382 +262,420 @@ else
                                     <button class="corner @(IsFocused(i, si) ? "is-focused" : "")"
                                             @ondragover:preventDefault="true"
                                             @ondrop="() => DropWrestler(show, planned, si)"
-                                            @onclick="() => Focus(i, si)">—</button>
+                                            @onclick="() => Focus(i, si)">Pick</button>
                                 }
                             }
                         </div>
-                    }
-                    else
-                    {
-                        <div class="editor-row__name">@item.Name</div>
-                    }
-                    <div class="editor-row__sub">
-                        @item.Kind · @item.DurationMinutes min
-                        @if (item is BookedMatch { Plan.TitleAtStake: { } belt })
-                        {
-                            <text> · @belt.Name</text>
-                        }
-                        @if (i == 0) { <text> · opener +20%</text> }
-                        @if (i == show.Card.Count - 1 && show.Card.Count > 1) { <text> · main event +50%</text> }
-                        @if (fatigued) { <text> · fatigue −15%</text> }
                     </div>
-                </div>
-                <div class="editor-row__tools">
-                    @* The fast path. Everything a match needs beyond its cast is four
-                       choices, and they are the four the brief already reduces a match to —
-                       so they can be made here rather than behind a five-step wizard. The
-                       wizard is still there for anybody who wants to lay out the beats. *@
-                    @if (item is BookedMatch quick && quick.Plan.Sides.All(x => x.IsComplete))
-                    {
-                        <button class="btn btn--sm @(expanded == i ? "btn--primary" : "")"
-                                @onclick="() => expanded = expanded == i ? null : i">
-                            @(quick.IsComplete ? "Booked" : "Book it")
-                        </button>
-                    }
-                    <button class="btn btn--icon btn--ghost" disabled="@(i == 0)"
-                            title="Move up" @onclick="() => Move(i, -1)"><Icon Name="up" /></button>
-                    <button class="btn btn--icon btn--ghost" disabled="@(i == show.Card.Count - 1)"
-                            title="Move down" @onclick="() => Move(i, 1)"><Icon Name="down" /></button>
-                    <button class="btn btn--icon btn--danger" title="Remove"
-                            @onclick="() => Remove(item)"><Icon Name="close" /></button>
-                </div>
-            </div>
+                }
+                else
+                {
+                    <button class="seg__who" aria-expanded="@(isOpen ? "true" : "false")" @onclick="() => Toggle(i)">
+                        <small>@Billing(career, show, i)</small>
+                        <strong>
+                            @if (planned is not null)
+                            {
+                                @for (int s = 0; s < planned.Plan.Sides.Count; s++)
+                                {
+                                    <span>@(s > 0 ? "v " : "")@planned.Plan.Sides[s].Name</span>
+                                }
+                            }
+                            else { <span>@item.Name</span> }
+                        </strong>
+                        @if (planned is null) { <small>@string.Join(", ", item.Wrestlers.Take(5).Select(w => w.RingName))@(item.Wrestlers.Count > 5 ? $" and {item.Wrestlers.Count - 5} more" : "")</small> }
+                        @if (fatigued) { <small>Straight after another @(item is SegmentModel ? "promo" : "match"), so −15%</small> }
+                    </button>
+                }
 
-            @if (expanded == i && item is BookedMatch booking && booking.Plan.Sides.All(x => x.IsComplete))
+                <Faces People="item.Wrestlers" Slots="@(planned?.Plan.Sides.Sum(x => x.Members.Count + x.Vacancies) ?? 1)" />
+
+                <div class="seg__marks">
+                    <b class="seg__heat" title="@(heat == 0 ? "No rivalry behind it" : $"Rivalry level {heat}")">@(heat == 0 ? "" : heat)</b>
+                    @if (outlook is not null) { <span class="seg__stars" title="Expected rating">@Shown.StarsShort(outlook.Stars)</span> }
+                </div>
+            </article>
+
+            @if (isOpen)
             {
-                <div class="quickbook">
-                    <div class="quickbook__row">
-                        <span class="quickbook__key">Who goes over</span>
-                        <div class="chips">
-                            @for (int w = 0; w < booking.Plan.Sides.Count; w++)
+                <section class="seg__open lv-@heat">
+                    @if (planned is not null && cast)
+                    {
+                        var brief = BriefOf(planned);
+                        <div class="duel" style="--sides:@planned.Plan.Sides.Count">
+                            @for (int s = 0; s < planned.Plan.Sides.Count; s++)
                             {
-                                int winner = w;
-                                <button class="chip @(BriefOf(booking).WinningSide == winner ? "is-active" : "")"
-                                        @onclick="() => SetWinner(booking, winner)">
-                                    @booking.Plan.Sides[winner].Name
-                                </button>
+                                int si = s;
+                                var side = planned.Plan.Sides[si];
+                                <div class="duel__side @(brief.WinningSide == si ? "is-winning" : "")">
+                                    <div class="duel__photo">
+                                        <Faces People="side.Members" />
+                                        <div class="duel__name">
+                                            <b>@side.Name</b>
+                                            @if (side.Members.Count == 1 && side.Members[0] is var one)
+                                            {
+                                                <small>@(one.Gimmick?.NaturalAlignment.Label() ?? "No alignment") · @PerformerSkills.StyleWords(one)</small>
+                                                <small>Popularity @one.OvernessDisplay@(RingCondition.WarningFor(one) is { } warn ? $" · {warn}" : "")</small>
+                                            }
+                                        </div>
+                                    </div>
+                                    <button class="duel__win" aria-pressed="@(brief.WinningSide == si ? "true" : "false")" @onclick="() => SetWinner(planned, si)">@(brief.WinningSide == si ? "Wins" : "Make them win")</button>
+                                </div>
+                            }
+                            @if (heat > 0)
+                            {
+                                <div class="duel__heat"><b>@heat</b><small>@HeatWord(heat)</small></div>
                             }
                         </div>
-                    </div>
 
-                    <div class="quickbook__row">
-                        <span class="quickbook__key">What it is about</span>
-                        <div class="chips">
-                            @foreach (var story in Enum.GetValues<MatchStory>())
-                            {
-                                var pick = story;
-                                <button class="chip @(BriefOf(booking).Story == pick ? "is-active" : "")"
-                                        @onclick="() => SetStory(booking, pick)">@StoryLabel(pick)</button>
-                            }
-                        </div>
-                    </div>
-
-                    <div class="quickbook__row">
-                        <span class="quickbook__key">How long</span>
-                        <div class="chips">
-                            @foreach (var scale in Enum.GetValues<MatchScale>())
-                            {
-                                var pick = scale;
-                                <button class="chip @(BriefOf(booking).Length == pick ? "is-active" : "")"
-                                        @onclick="() => SetLength(booking, pick)">@ScaleLabel(pick)</button>
-                            }
-                        </div>
-                    </div>
-
-                    <div class="quickbook__row">
-                        <span class="quickbook__key">How it ends</span>
-                        <div class="chips">
-                            @foreach (var finish in Enum.GetValues<FinishKind>())
-                            {
-                                var pick = finish;
-                                <button class="chip @(BriefOf(booking).Finish == pick ? "is-active" : "")"
-                                        @onclick="() => SetFinish(booking, pick)">@pick</button>
-                            }
-                        </div>
-                    </div>
-
-                    <QuickRivalry @key="booking" Match="booking" Show="show.Type" OnChanged="() => Rewrite(booking)" />
-
-                    <div class="row mt">
-                        <button class="btn btn--primary" @onclick="() => Write(booking)">
-                            @(booking.IsComplete ? "Re-roll the beats" : "Write the beats ★")
-                        </button>
-                        @if (booking.IsComplete)
+                        @if (outlook is not null)
                         {
-                            <span class="small muted">
-                                @booking.Plan.Beats.Count beats · @booking.DurationMinutes min
-                            </span>
+                            <div class="outlook">
+                                <div class="outlook__stars"><b>@Shown.StarsShort(outlook.Stars)</b><small>expected</small></div>
+                                <ul>
+                                    @foreach (var line in outlook.Helps) { <li><Icon Name="up" /> @line</li> }
+                                    @foreach (var line in outlook.Hurts) { <li class="is-down"><Icon Name="down" /> @line</li> }
+                                    @if (outlook.Helps.Count + outlook.Hurts.Count == 0) { <li>Nothing much for it or against it.</li> }
+                                </ul>
+                            </div>
                         }
+                        else
+                        {
+                            <div class="row"><button class="btn btn--primary" @onclick="() => Write(planned)">Book it</button></div>
+                        }
+
+                        <button class="tune" aria-expanded="@(tuning ? "true" : "false")" @onclick="() => tuning = !tuning">
+                            <span>@Summary(planned)</span><b>@(tuning ? "Done" : "Change")</b>
+                        </button>
+
+                        @if (tuning)
+                        {
+                            <div class="quickbook">
+                                <div class="quickbook__row">
+                                    <span class="quickbook__key">What it is about</span>
+                                    <div class="chips">
+                                        @foreach (var story in Enum.GetValues<MatchStory>())
+                                        {
+                                            var pick = story;
+                                            <button class="chip @(brief.Story == pick ? "is-active" : "")"
+                                                    @onclick="() => SetStory(planned, pick)">@StoryLabel(pick)</button>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="quickbook__row">
+                                    <span class="quickbook__key">How long</span>
+                                    <div class="chips">
+                                        @foreach (var scale in Enum.GetValues<MatchScale>())
+                                        {
+                                            var pick = scale;
+                                            <button class="chip @(brief.Length == pick ? "is-active" : "")"
+                                                    @onclick="() => SetLength(planned, pick)">@ScaleLabel(pick), @BriefCritique.Minutes(pick)</button>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="quickbook__row">
+                                    <span class="quickbook__key">How it ends</span>
+                                    <div class="chips">
+                                        @foreach (var finish in Enum.GetValues<FinishKind>())
+                                        {
+                                            var pick = finish;
+                                            <button class="chip @(brief.Finish == pick ? "is-active" : "")"
+                                                    @onclick="() => SetFinish(planned, pick)">@FinishLabel(pick)</button>
+                                        }
+                                    </div>
+                                </div>
+
+                                <QuickRivalry @key="planned" Match="planned" Show="show.Type" OnChanged="() => Rewrite(planned)" />
+                            </div>
+                        }
+                    }
+                    else if (item is SegmentModel talk)
+                    {
+                        <p class="seg__line">@string.Join(", ", talk.Participants.Select(w => w.RingName)). @talk.Actions.Count thing@(talk.Actions.Count == 1 ? "" : "s") happen@(talk.Actions.Count == 1 ? "s" : "") in it.</p>
+                    }
+
+                    <div class="seg__tools">
+                        <button class="btn btn--sm" disabled="@(i == 0)" @onclick="() => Move(i, -1)"><Icon Name="up" /> Earlier</button>
+                        <button class="btn btn--sm" disabled="@(i == show.Card.Count - 1)" @onclick="() => Move(i, 1)"><Icon Name="down" /> Later</button>
+                        @if (planned is not null && cast)
+                        {
+                            <button class="btn btn--sm" @onclick="() => Recut(show, planned)">Change who</button>
+                        }
+                        <button class="btn btn--sm btn--danger" @onclick="() => Remove(item)">Take it off</button>
                     </div>
+                </section>
+            }
+            else if (!cast)
+            {
+                <div class="seg__tools seg__tools--draft">
+                    <button class="btn btn--sm btn--ghost" @onclick="() => Remove(item)">Take it off</button>
                 </div>
             }
         }
+        </div>
 
-
-        <div class="row mt">
-            @* Adds an empty slot rather than opening a builder. The shape of a night is the
-               decision, and the details come after — before this you had to build a match to
-               completion the moment you added it, so you could not discover you wanted five
-               of them until you had finished the first. *@
-            <button class="btn" @onclick="() => AddSlot(show)">+ Add a match</button>
-            <button class="btn btn--ghost btn--sm" @onclick="() => mode = Mode.PickMatch">
-                …or a battle royal
-            </button>
-            @* Straight into the promo builder unless there is a drawing to offer as well — a
-               chooser with one live option on it is a click that asks nothing. A drawing has
-               to precede the Rumble it draws for, so with nothing booked later there is
-               nothing to choose between. *@
-            <button class="btn"
+        @* Adds an empty slot rather than opening a builder. The shape of a night is the decision,
+           and the details come after. *@
+        <div class="adders">
+            <button class="adder" @onclick="() => AddSlot(show)">Add a match</button>
+            @* Straight into the promo builder unless there is a drawing to offer as well: a
+               drawing has to precede the Rumble it draws for, so with nothing booked later there
+               is nothing to choose between. *@
+            <button class="adder"
                     @onclick="() => mode = HasSomethingToDrawFor(career, show) ? Mode.PickSegment : Mode.AddSegment">
-                + Add a segment
+                Add a promo
             </button>
-            @* On any untelevised date, whatever else is booked on it. A card and a run of
-               towns are not alternatives: the card is the night you booked and the run is the
-               rest of the roster out in the towns. The first version made you choose, and
-               chose for you — adding one match silently threw the booked run away. *@
+        </div>
+        <div class="row">
+            <button class="btn btn--ghost btn--sm" @onclick="() => mode = Mode.PickMatch">Tag match, battle royal or beat by beat</button>
+            @* On any untelevised date, whatever else is booked on it. A card and a run of towns
+               are not alternatives: the card is the night you booked and the run is the rest of
+               the roster out in the towns. *@
             @if (show.Type == ShowType.HouseShow)
             {
-                <button class="btn @(show.HasRoadRun ? "btn--ghost" : "")"
-                        @onclick="() => mode = Mode.BookLoop">
+                <button class="btn btn--ghost btn--sm" @onclick="() => mode = Mode.BookLoop">
                     @(show.HasRoadRun
                         ? $"On the road: {show.Loop!.Cast.Count} for {show.Loop!.Towns} town{(show.Loop!.Towns == 1 ? "" : "s")}"
-                        : "+ Send the rest on the road")
+                        : "Send the rest on the road")
                 </button>
             }
         </div>
-    </div>
     </div>
 
     <aside class="booking__rail">
 
-    @* The roster, always there. Every other list in the app is a modal you open, use once and
-       close, which is right for one pick and wrong for casting a whole show — you are going to
-       reach for this fifteen times. It ranks with the same BookingSuggestions the picker uses,
-       and it re-ranks against whichever corner is focused, which is when "this is his tag
-       partner" and "she has a feud with him" are worth pinning to the top. *@
-    <div class="panel roster-rail">
-        <div class="panel__title">
-            The roster
-            <span class="spacer"></span>
-            <span class="small muted">@(focus is null ? "pick a corner" : "tap to book")</span>
-        </div>
-
-        <input class="input" type="search" placeholder="Search…"
-               value="@rosterQuery" @oninput="e => rosterQuery = e.Value?.ToString() ?? string.Empty" />
-
-        <div class="roster-rail__list">
-            @foreach (var row in RailRows(career, show))
-            {
-                var who = row.Wrestler;
-                <button class="railrow @(focus is null ? "is-idle" : "")"
-                        draggable="true"
-                        @ondragstart="() => dragWrestler = who"
-                        @onclick="() => BookFocused(show, who)">
-                    <span class="railrow__name">
-                        @who.RingName
-                        @if (who.Gimmick is { } g)
-                        {
-                            <span class="badge badge--sm @g.NaturalAlignment.Badge()">@g.NaturalAlignment.Label()</span>
-                        }
-                        @if (career.Unavailable(who) is { } why)
-                        {
-                            <span class="badge badge--sm badge--heel">@why</span>
-                        }
-                        else if (career.IsGuaranteed(who))
-                        {
-                            <span class="badge badge--sm badge--muted">signed</span>
-                        }
-                        else
-                        {
-                            <span class="badge badge--sm badge--cost">@Money.Format(career.PerDateAsk(who))</span>
-                        }
-                    </span>
-                    <span class="railrow__why @BookingSuggestions.Tone(row.Band)">@row.Reason</span>
-                    @* The same reading the picker sheet carries. The rail ranks with
-                       `BookingSuggestions` but dropped the condition line, so the surface
-                       where booking actually happens on desktop was the one that never said
-                       somebody was hurt, cooked, or two states away. *@
-                    @if (row.Condition is { } condition)
-                    {
-                        <span class="railrow__cond"><Icon Name="warn" /> @condition</span>
-                    }
-                    else if (AudienceModel.Reading(career.Audience, who) is { } stale)
-                    {
-                        <span class="railrow__cond"><Icon Name="warn" /> @stale</span>
-                    }
-                    <span class="railrow__pop tabnum @who.CardPosition.Tone()">@who.OvernessDisplay</span>
-                </button>
-            }
-        </div>
-    </div>
-
-    <div class="panel">
-        <div class="panel__title">Details</div>
-        <div class="fields">
-            <div class="field">
-                <span class="field__label">Show name</span>
-                <input class="input" @bind="show.Name" @bind:after="Persist" maxlength="60" />
-            </div>
-            <div class="field">
-                <span class="field__label">Venue</span>
-                <input class="input" @bind="show.Venue" @bind:after="Persist" maxlength="60"
-                       placeholder="Unknown Arena" />
-            </div>
-            <div class="field">
-                <span class="field__label">Runtime budget (minutes)</span>
-                <input class="input" type="number" min="20" max="480"
-                       @bind="show.RuntimeMinutes" @bind:after="Persist" />
-            </div>
-
-            @if (career.Brands.Active)
-            {
-                @* Per date rather than per series: moving one night to the other brand is a
-                   thing a promotion does, and it should not move the whole show with it. *@
-                <div class="field">
-                    <span class="field__label">Whose show this is</span>
-                    <select class="input" value="@(show.BrandId ?? "")"
-                            @onchange="e => SetBrand(show, e.Value?.ToString())">
-                        @foreach (var brand in career.Brands.Brands)
-                        {
-                            <option value="@brand.Id">@brand.Name</option>
-                        }
-                        <option value="">Both brands — nobody crosses over</option>
-                    </select>
-                </div>
-            }
-        </div>
-
-@* The bar sits under the budget it reflects, so a booker who changes the number watches it
-   move. It used to be a panel of its own in the rail, printing the same two numbers the
-   header prints — and at this width those two copies are a thousand pixels apart, which
-   reads as two different facts rather than one. *@
-        <div class="mt">
-            <Meter Label="Runtime" Value="@show.BookedMinutes" Max="@show.RuntimeMinutes"
-                   ValueText="@RuntimeText(show)"
-                   Variant="@(show.IsOverrunning ? "heel" : "gold")" />
-        </div>
-        @if (show.IsOverrunning)
-        {
-            <div class="notice notice--warn mt">
-                The card runs @(show.BookedMinutes - show.RuntimeMinutes) minutes long.
-                Running it costs up to 35% of the overall score.
-            </div>
-        }
-    </div>
-
-        @if (Crossovers(career, show) is { Count: > 0 } crossing)
-        {
-            <div class="notice notice--warn mt">
-                <strong>
-                    @crossing.Count crossover@(crossing.Count == 1 ? "" : "s") on this card —
-                    @Shown.Whole(CrossoverCost(career, show)) split integrity if you run it.
-                </strong>
-                @string.Join(", ", crossing.Select(c => $"{c.Wrestler.RingName} ({c.Home.Name})")).
-                Each of these is worth something tonight.
-                @((BrandIntegrity.PermanentShare * 100).ToString("F0"))% of the cost never comes back.
-            </div>
-        }
-
-    @* The builder refuses to book somebody who is already hurt, but a career books a month
-       ahead: the wrestler on next month's card was fit when you booked him and got hurt on
-       tonight's show. That is the ordinary case, not the edge one, so the card is checked
-       again on the night — and this one stops the show rather than warning about it. *@
-    @* Somebody another promotion now holds, or who is sitting out a non-compete. A card booked
-       weeks ahead can lose a name this way — the deal ran out and a rival's offer won. *@
-    @if (career.UnavailableOnCard(show) is { Count: > 0 } gone)
-    {
-        <div class="notice notice--error mt">
-            <strong>@gone.Count on this card cannot work for you.</strong>
-            @foreach (var (w, why) in gone)
-            {
-                <div>@w.RingName — @why</div>
-            }
-            Take them off the card before running it.
-        </div>
-    }
-
-    @if (HurtOnCard(show) is { Count: > 0 } unfit)
-    {
-        <div class="notice notice--error mt">
-            <strong>@unfit.Count on this card cannot work.</strong>
-            @foreach (var (w, injury) in unfit)
-            {
-                <div>@w.RingName — @injury.Reason(show.Date)</div>
-            }
-            Take them off the card before running it.
-        </div>
-    }
-
-        @if (show.Card.Count > 0 && !show.HasRun)
-        {
-            <div class="panel">
-                <div class="panel__title">Before you run it</div>
-                @foreach (var (level, text) in Checks(career, show, forecast))
-                {
-                    <div class="check">
-                        <span class="check__level check__level--@level">@(level == "fix" ? "Fix" : level == "think" ? "Think" : "Good")</span>
-                        <span>@text</span>
-                    </div>
-                }
-            </div>
-        }
-
-        @* What the card will sell, while it can still be changed. Exact rather than an estimate
-           for the card: the house is sold on the card as advertised, before anybody wrestles. *@
-        @if (show.IsBooked)
-        {
-            <Takings Finances="career.Projection(show)" Projected="true" DailyOverhead="career.DailyOverhead" Deal="career.Television" />
-        }
-
-        <div class="panel">
-            <button class="btn btn--primary btn--block"
-                    disabled="@(!show.IsRunnable || HurtOnCard(show).Count > 0 || career.UnavailableOnCard(show).Count > 0)"
-                    @onclick="() => Run(show)">
-                @(show.IsLoopOnly ? "Run the towns ★" : "Run the show ★")
+        <div class="panel runpanel @(show.Card.Count == 0 ? "is-idle" : "")">
+            <button class="btn btn--primary btn--block btn--go" disabled="@(!canRun)" @onclick="() => Run(show)">
+                @(show.IsLoopOnly ? "Run the towns" : "Run the show")
             </button>
 
-            @* Why the button is off. A card being worked on is the ordinary state now, so the
-               thing to say is what is still missing rather than that something is. *@
-            @if (!show.IsRunnable && show.Card.Count > 0)
+            @if (show.Card.Count > 0)
             {
-                <div class="notice notice--advice mt">
-                    <strong>@show.Unfinished.Count() still to finish.</strong>
-                    Fill every side and write the beats, and the show will run.
+                @foreach (var (level, text) in Checks(career, show, forecast))
+                {
+                    <div class="check check--@level">
+                        <Icon Name="@(level == "fix" ? "warn" : level == "think" ? "steady" : "check")" />
+                        <span>@if (level == "fix") { <span class="sr-only">Fix: </span> }@text</span>
+                    </div>
+                }
+            }
+
+            @* A televised match costs one town, not the run. Said rather than enforced, because
+               working television and then the towns is an ordinary week. *@
+            @if (show.DoubleBooked.Any())
+            {
+                <div class="check">
+                    <Icon Name="steady" />
+                    <span>
+                        @string.Join(", ", show.DoubleBooked.Select(w => w.RingName))
+                        @(show.DoubleBooked.Count() == 1 ? "is" : "are") on the card as well, so they work
+                        @(show.Loop!.NightsEach - 1) of the @show.Loop!.NightsEach
+                        town@(show.Loop!.NightsEach == 1 ? "" : "s").
+                    </span>
                 </div>
             }
 
-            @* A televised match costs one town, not the run. Said rather than enforced,
-               because working television and then the towns is an ordinary week rather than
-               a mistake — the booker needs to know what it costs, not to be sent back to
-               unpick the run. *@
-            @if (show.DoubleBooked.Any())
+            @if (Crossovers(career, show) is { Count: > 0 } crossing)
             {
-                <div class="notice notice--advice mt">
-                    <strong>@string.Join(", ", show.DoubleBooked.Select(w => w.RingName))</strong>
-                    @(show.DoubleBooked.Count() == 1 ? "is" : "are") on the card as well, so
-                    @(show.DoubleBooked.Count() == 1 ? "they work" : "they work")
-                    @(show.Loop!.NightsEach - 1) of the @show.Loop!.NightsEach
-                    town@(show.Loop!.NightsEach == 1 ? "" : "s") rather than all of them.
+                <div class="notice notice--warn mt">
+                    <strong>
+                        @crossing.Count crossover@(crossing.Count == 1 ? "" : "s") on this card, costing
+                        @Shown.Whole(CrossoverCost(career, show)) split integrity if you run it.
+                    </strong>
+                    @string.Join(", ", crossing.Select(c => $"{c.Wrestler.RingName} ({c.Home.Name})")).
+                    Each of these is worth something tonight.
+                    @((BrandIntegrity.PermanentShare * 100).ToString("F0"))% of the cost never comes back.
                 </div>
             }
 
             @if (show.Card.Count > 0 && career.DaysUntil(show) > 0)
             {
-                <div class="notice notice--info mt">
-                    This show is @career.DaysUntil(show) day@(career.DaysUntil(show) == 1 ? "" : "s") away.
-                    Running it now advances the clock to @show.Date.ToString("d MMM").
-                </div>
+                <p class="small muted mt">Running it now moves the date to @show.Date.ToString("d MMMM").</p>
             }
         </div>
+
+        @* The roster, always there on a wide screen, and a sheet that comes up from the bottom on
+           a phone when a corner is waiting for a name: it used to sit under the whole card there,
+           so picking somebody was a tap and then a long scroll to find out what to tap next.
+
+           It ranks with the same BookingSuggestions the picker uses, against whoever is already
+           in the focused match, which is when "this is his tag partner" and "she has a feud with
+           him" are worth pinning to the top. *@
+        <div class="panel roster-rail @(focus is null ? "" : "is-picking")">
+            <div class="roster-rail__head">
+                <h2>@(focus is null ? "Your roster" : "Pick somebody")</h2>
+                @if (focus is not null)
+                {
+                    <button class="btn btn--sm btn--ghost" @onclick="() => focus = null">Close</button>
+                }
+            </div>
+
+            <input class="input" type="search" placeholder="Search a name" aria-label="Search a name"
+                   value="@rosterQuery" @oninput="e => rosterQuery = e.Value?.ToString() ?? string.Empty" />
+
+            <div class="roster-rail__list">
+                @foreach (var row in RailRows(career, show))
+                {
+                    var who = row.Wrestler;
+                    <button class="railrow @(focus is null ? "is-idle" : "")"
+                            draggable="true"
+                            @ondragstart="() => dragWrestler = who"
+                            @onclick="() => BookFocused(show, who)">
+                        <Portrait @key="who" Wrestler="who" />
+                        <span class="railrow__who">
+                            <b>@who.RingName</b>
+                            <span class="railrow__why @BookingSuggestions.Tone(row.Band)">@row.Reason</span>
+                            @if (career.Unavailable(who) is { } why)
+                            {
+                                <span class="railrow__cond">@why</span>
+                            }
+                            else if (row.Condition is { } condition)
+                            {
+                                <span class="railrow__cond">@condition</span>
+                            }
+                            else if (AudienceModel.Reading(career.Audience, who) is { } stale)
+                            {
+                                <span class="railrow__cond">@stale</span>
+                            }
+                        </span>
+                        <span class="railrow__pop">
+                            <b class="tabnum">@who.OvernessDisplay</b>
+                            <small>@(who.Gimmick?.NaturalAlignment.Label() ?? "")</small>
+                            @if (!career.IsGuaranteed(who) && career.Unavailable(who) is null) { <small>@Money.Format(career.PerDateAsk(who))</small> }
+                        </span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        @* What the card will sell, while it can still be changed. Exact rather than an estimate:
+           the house is sold on the card as advertised, before anybody wrestles. *@
+        @if (show.IsBooked)
+        {
+            <Takings Finances="career.Projection(show)" Projected="true" DailyOverhead="career.DailyOverhead" Deal="career.Television" />
+        }
+
+        <details class="panel fold">
+            <summary>Name, venue and running time</summary>
+            <div class="fields mt">
+                <div class="field">
+                    <label class="field__label" for="show-name">Show name</label>
+                    <input id="show-name" class="input" @bind="show.Name" @bind:after="Persist" maxlength="60" />
+                </div>
+                <div class="field">
+                    <label class="field__label" for="show-venue">Venue</label>
+                    <input id="show-venue" class="input" @bind="show.Venue" @bind:after="Persist" maxlength="60"
+                           placeholder="Unknown Arena" />
+                </div>
+                <div class="field">
+                    <label class="field__label" for="show-mins">Running time in minutes</label>
+                    <input id="show-mins" class="input" type="number" min="20" max="480"
+                           @bind="show.RuntimeMinutes" @bind:after="Persist" />
+                </div>
+
+                @if (career.Brands.Active)
+                {
+                    @* Per date rather than per series: moving one night to the other brand is a
+                       thing a promotion does, and it should not move the whole show with it. *@
+                    <div class="field">
+                        <label class="field__label" for="show-brand">Whose show this is</label>
+                        <select id="show-brand" class="input" value="@(show.BrandId ?? "")"
+                                @onchange="e => SetBrand(show, e.Value?.ToString())">
+                            @foreach (var brand in career.Brands.Brands)
+                            {
+                                <option value="@brand.Id">@brand.Name</option>
+                            }
+                            <option value="">Both brands</option>
+                        </select>
+                    </div>
+                }
+            </div>
+        </details>
     </aside>
     </div>
 
-    <div class="wizard-bar">
-        <button class="btn btn--ghost" @onclick="() => State.Go(Screen.Calendar)">← Calendar</button>
+    @* The one control a phone needs from anywhere on a long card. *@
+    <div class="runbar">
+        <span>@(over > 0 ? $"{over} min over" : $"{-over} min left")</span>
+        <button class="btn btn--primary" disabled="@(!canRun)" @onclick="() => Run(show)">@(show.IsLoopOnly ? "Run the towns" : "Run the show")</button>
     </div>
 }
 
 @code {
+    // ── Reading the card ─────────────────────────────────────────────────
+
+    /// <summary>
+    /// How hot the story behind an item is, 0 to 10. A match between two sides reads their own
+    /// rivalry; anything else reads the hottest one among the people in it.
+    /// </summary>
+    private int HeatOf(ICardItem item)
+    {
+        if (item is BookedMatch { Plan: var plan } && plan.Sides.Count == 2 && plan.Sides.All(s => s.IsComplete)
+            && State.FeudBook.Find(plan.SideA.Members, plan.SideB.Members) is { } theirs)
+            return theirs.Level;
+        return State.FeudBook.Among(item.Wrestlers).Select(f => f.Level).DefaultIfEmpty(0).Max();
+    }
+
+    private static string HeatWord(int level) => level switch
+    {
+        >= 9 => "all time",
+        >= 7 => "red hot",
+        >= 5 => "hot",
+        >= 3 => "warm",
+        _    => "new"
+    };
+
+    /// <summary>When it starts, counted from the opening bell.</summary>
+    private static string ClockAt(int minutes) => $"{minutes / 60}:{minutes % 60:00}";
+
+    /// <summary>Its place on the card, then what is on the line.</summary>
+    private static string Billing(Career career, ScheduledShow show, int i)
+    {
+        var item = show.Card[i];
+        var parts = new List<string>();
+        if (i == 0) parts.Add("Opens the show, +20%");
+        else if (i == show.Card.Count - 1) parts.Add("Main event, +50%");
+        if (item is BookedMatch { Plan: var plan })
+        {
+            if (plan.TitleAtStake is { } belt) parts.Add(Shown.TitleName(belt.Name, career.Promotion.Name));
+            if (plan.Stipulation != Stipulation.None) parts.Add(StipulationRules.Label(plan.Stipulation));
+            if (plan.IsBlowOff) parts.Add("Final match");
+        }
+        else if (item is SegmentModel) parts.Add("Promo");
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>The booking in a line, for the row that opens the rest of it.</summary>
+    private static string Summary(BookedMatch m)
+    {
+        var b = BriefOf(m);
+        string rules = m.Plan.Stipulation == Stipulation.None ? "normal rules" : StipulationRules.Label(m.Plan.Stipulation).ToLowerInvariant();
+        return $"{StoryLabel(b.Story)}, {ScaleLabel(b.Length).ToLowerInvariant()}, {FinishLabel(b.Finish).ToLowerInvariant()}, {rules}{(m.Plan.IsBlowOff ? ", ends the rivalry" : "")}";
+    }
+
+    private static string FinishLabel(FinishKind finish)
+    {
+        var name = BriefCritique.Name(finish);
+        return char.ToUpperInvariant(name[0]) + name[1..];
+    }
+
+    private bool tuning;
+
+    private void Toggle(int i)
+    {
+        expanded = expanded == i ? null : i;
+        tuning = false;
+    }
+
+    /// <summary>Opens the match's corners again, keeping everything else about it.</summary>
+    private async Task Recut(ScheduledShow show, BookedMatch match)
+    {
+        int last = match.Plan.Sides.Count - 1;
+        expanded = null;
+        if (match.Plan.Sides[last].Members.LastOrDefault() is { } who) await Vacate(show, match, last, who);
+    }
+
     /// <summary>
     /// Everything worth knowing before the bell, in three grades: what stops the show or
     /// costs it badly (fix), what a booker would want to weigh (think), and a line saying so
@@ -730,18 +717,6 @@ else
 
         if (!any) yield return ("good", "Nothing on this card needs fixing. Everybody is fit and nothing is stale.");
     }
-
-    /// <summary>
-    /// What kind of night this is, in colour. A premium event is the one the year is built
-    /// around, television is the week, and a house show is the one nobody is filming — three
-    /// different jobs that used to be the same grey word.
-    /// </summary>
-    private static string TypeBadge(ShowType type) => type switch
-    {
-        ShowType.PremiumEvent => "badge--gold",
-        ShowType.Television   => "badge--face",
-        _                      => "badge--muted"
-    };
 
     /// <summary>How far off it is, in the words a booker would use.</summary>
     private static string Countdown(Career career, ScheduledShow show)
@@ -823,7 +798,17 @@ else
         // On to the next empty corner in this match, so casting a match is a run of taps
         // rather than a tap and a hunt for the next gap.
         focus = NextGap(show, show.Card.IndexOf(match)) ?? NextGap(show);
-        await Persist();
+
+        // The last name in makes it a match. It used to sit there unbooked behind two more
+        // buttons, asking for four choices that all had sensible answers already.
+        if (match.Plan.Sides.All(x => x.IsComplete))
+        {
+            expanded = show.Card.IndexOf(match);
+            tuning = false;
+            focus = null;
+            await Write(match);
+        }
+        else await Persist();
     }
 
     /// <summary>Takes somebody off a corner, leaving the gap behind.</summary>
@@ -832,6 +817,7 @@ else
         match.Plan.Sides[side].Members.Remove(who);
         Recast(match);
         focus = (show.Card.IndexOf(match), side);
+        expanded = null;
         await Persist();
     }
 
@@ -887,6 +873,7 @@ else
         show.Card.RemoveAt(from);
         show.Card.Insert(onto, moved);
         focus = null;
+        expanded = null;
         await Persist();
     }
 
@@ -1006,10 +993,6 @@ else
     private static double CrossoverCost(Career career, ScheduledShow show) =>
         Crossovers(career, show).Sum(c => c.Cost);
 
-    private static string RuntimeText(ScheduledShow show) => show.IsOverrunning
-        ? $"{show.BookedMinutes} / {show.RuntimeMinutes} min — over by {show.BookedMinutes - show.RuntimeMinutes}"
-        : $"{show.BookedMinutes} / {show.RuntimeMinutes} min — {show.RemainingMinutes} left";
-
     private async Task AddMatch(BookedMatch match)
     {
         State.ActiveShow?.Card.Add(match);
@@ -1064,6 +1047,8 @@ else
     private async Task Remove(ICardItem item)
     {
         State.ActiveShow?.Card.Remove(item);
+        expanded = null;
+        focus = null;
 
         if (item is WrestlingSim.Models.Rumble.RumblePlan rumble && State.Career is { } career)
             foreach (var s in career.Shows.Where(s => !s.HasRun))
@@ -1082,6 +1067,7 @@ else
         if (to < 0 || to >= card.Count) return;
 
         (card[index], card[to]) = (card[to], card[index]);
+        if (expanded == index) expanded = to;
         await Persist();
     }
 

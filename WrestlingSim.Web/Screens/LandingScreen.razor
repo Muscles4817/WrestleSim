@@ -1,15 +1,26 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inherits StateComponent
 
-<div class="screen__head">
-    <div class="screen__eyebrow">Wrestling Sim</div>
-    <h1 class="screen__title">Booking System</h1>
-    <p class="screen__lede">
-        You run a promotion. Put shows on the calendar, book the cards, run them, and live
-        with what they did to your roster — heat carries, reputations move, and time only
-        goes one way.
-    </p>
-</div>
+<section class="hero hero--front">
+    <div class="hero__text">
+        <h1>You book it.<br />They have to live with it.</h1>
+        <p>Run a wrestling promotion: fill the night, pick who wins, and build rivalries people remember.</p>
+        <div class="row">
+            @if (State.Slots.FirstOrDefault() is { } latest)
+            {
+                <button class="btn btn--primary btn--go" @onclick="() => State.LoadCareerAsync(latest.Key)">Continue @latest.PromotionName</button>
+                <button class="btn btn--ghost btn--go" @onclick="() => State.Go(Screen.NewSave)">New career</button>
+            }
+            else
+            {
+                <button class="btn btn--primary btn--go" @onclick="() => State.Go(Screen.NewSave)">New career</button>
+            }
+            <button class="btn btn--ghost btn--go" @onclick="State.EnterExhibition">Exhibition</button>
+        </div>
+        <small>An exhibition is a one-off match, promo or card. Nothing in it is saved.</small>
+    </div>
+    <div class="hero__faces"><Faces People="Front" /></div>
+</section>
 
 @if (State.StorageBlocked)
 {
@@ -26,23 +37,6 @@
         <button class="btn btn--sm btn--ghost" @onclick="State.ClearMessage">Dismiss</button>
     </div>
 }
-
-<div class="tiles">
-    <button class="tile" @onclick="() => State.Go(Screen.NewSave)">
-        <div class="tile__name">New Career</div>
-        <div class="tile__desc">
-            Name a promotion, pick where it sits in the industry, and start booking against a calendar.
-        </div>
-    </button>
-
-    <button class="tile" @onclick="State.EnterExhibition">
-        <div class="tile__name">Exhibition</div>
-        <div class="tile__desc">
-            Book a one-off match, segment or card with no save and no clock. Nothing persists —
-            it is here to try the engine.
-        </div>
-    </button>
-</div>
 
 <div class="panel mt-2">
     <div class="panel__title">
@@ -62,9 +56,8 @@
     {
         @foreach (var slot in State.Slots)
         {
-            <div class="editor-row">
-                <div class="editor-row__n">★</div>
-                <div>
+            <div class="editor-row editor-row--slot">
+                                <div>
                     <div class="editor-row__name">@slot.PromotionName</div>
                     <div class="editor-row__sub">
                         @slot.TierLabel · @slot.CurrentDate.ToString("d MMM yyyy")
@@ -101,7 +94,22 @@
     </div>
 </div>
 
+<details class="panel fold credits">
+    <summary>Photo credits</summary>
+    <p class="mt">From Wikimedia Commons, under the licences below. Each was cropped and turned black and white; the changed versions are shared under the same licence as the original.</p>
+    <ul>
+        @foreach (var (name, photo) in Photos.All.OrderBy(p => p.Key))
+        {
+            <li><a href="@photo.Page" target="_blank" rel="noopener">@name</a>, by @photo.By, @photo.Licence</li>
+        }
+    </ul>
+</details>
+
 @code {
+    /// <summary>Three people with a photo, the most popular first.</summary>
+    private List<Wrestler> Front => State.Roster.Where(w => Photos.For(w) is not null)
+        .OrderByDescending(w => w.Overness).Take(3).ToList();
+
     private string? confirmingDelete;
 
     private void Delete(SaveSlot slot) => confirmingDelete = slot.Key;

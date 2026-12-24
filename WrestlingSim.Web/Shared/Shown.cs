@@ -50,4 +50,12 @@ public static class Shown
     /// so the interface, the show notes and the drawn stars never disagree.
     /// </summary>
     public static string Stars(double rating) => WrestlingSim.Models.MatchPlan.MatchEngineResult.StarWords(rating);
+
+    /// <summary>A title without the promotion's own name in front of it, which every one of them has.</summary>
+    public static string TitleName(string name, string promotion) =>
+        name.StartsWith(promotion + " ", StringComparison.OrdinalIgnoreCase) ? name[(promotion.Length + 1)..] : name;
+
+    /// <summary>The same rating where there is only room for a mark: "3¾★".</summary>
+    public static string StarsShort(double rating) =>
+        Stars(rating).Replace("no", "0").Replace(" stars", "★").Replace(" star", "★");
 }
