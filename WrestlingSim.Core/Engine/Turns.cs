@@ -136,15 +136,6 @@ namespace WrestlingSim.Engine
             };
         }
 
-        public static string Words(double payoff) => payoff switch
-        {
-            >= 1.4 => "huge",
-            >= RealMoment => "a real moment",
-            >= 0.5 => "muted",
-            > 0    => "likely to fall flat",
-            _      => "not a turn"
-        };
-
         /// <summary>How it went over, once it has happened.</summary>
         private static string Landed(double payoff) => payoff switch
         {
