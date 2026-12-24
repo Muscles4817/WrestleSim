@@ -93,6 +93,18 @@ namespace WrestlingSim.Engine
             Stipulation.NoDisqualification =>
                 new(MatchStory.Grudge, 0.7, "No disqualification. The rules were removed for a reason."),
 
+            Stipulation.Tables =>
+                new(MatchStory.Grudge, 0.7, "Tables. Somebody is going through one."),
+
+            Stipulation.Ladder =>
+                new(MatchStory.Spectacle, 0.8, "A ladder. They came to see somebody fall off it."),
+
+            Stipulation.Submission =>
+                new(MatchStory.TechnicalExhibition, 0.75, "Submission rules. They want holds, not fists."),
+
+            Stipulation.IronMan =>
+                new(MatchStory.EvenContest, 0.8, "An Iron Man match. The crowd wants to know who is better, over and over."),
+
             _ => null
         };
 
@@ -102,6 +114,11 @@ namespace WrestlingSim.Engine
         /// </summary>
         private static Expectation? FromFeud(Feud? feud) => feud?.Intensity switch
         {
+            // Two people who respect each other are not promising a fight, however big it gets.
+            >= FeudIntensity.Building when feud.Theme == RivalryTheme.Respect =>
+                new(MatchStory.EvenContest, feud.Intensity >= FeudIntensity.Hot ? 0.75 : 0.45,
+                    "They respect each other. The crowd wants to find out who is better."),
+
             FeudIntensity.Nuclear =>
                 new(MatchStory.Grudge, 0.95, "This has gone as far as it can go. They want a fight."),
 

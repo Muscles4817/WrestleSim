@@ -137,6 +137,7 @@ namespace WrestlingSim.Engine
         public static int Winner(RivalPromotion rival, BookedMatch match, ShowType type, Random rng)
         {
             var sides = match.Plan.Sides;
+            if (OwedTheWin(rival, match) is { } owed) return owed;
             int planned;
             if (match.Plan.TitleAtStake is { } title && title.Champion is { } champion)
             {
@@ -162,6 +163,21 @@ namespace WrestlingSim.Engine
                     .OrderByDescending(x => x.Value).ThenBy(x => x.i).First().i;
             }
             return planned;
+        }
+
+        /// <summary>
+        /// A match with a rivalry behind it is written around it: the kind of match that suits the
+        /// two of them, and a finish that is legal under the rules and settles what it promised to.
+        /// </summary>
+        private static void Tell(MatchPlan plan, MatchBrief brief, Feud feud, ShowType type)
+        {
+            if (brief.Story != MatchStory.Showcase)
+                brief.Story = MatchFit.Best(new Traits.Setting(plan.Sides, brief.WinningSide, null, brief.Finish, plan.Stipulation,
+                    plan.TitleAtStake is not null, feud.Intensity, type, null), feud).Story;
+
+            if (plan.IsBlowOff && brief.Finish == FinishKind.Stolen) brief.Finish = FinishKind.Clean;
+            if (!StipulationRules.Allows(plan.Stipulation, BriefDirector.FinishType(brief.Finish)))
+                brief.Finish = StipulationRules.Allows(plan.Stipulation, BeatType.FinishClean) ? FinishKind.Clean : FinishKind.Submission;
         }
 
         /// <summary>
@@ -191,6 +207,7 @@ namespace WrestlingSim.Engine
                        : winnerValue - loserValue >= 25 ? FinishKind.Dominant
                        : FinishKind.Clean
             };
+            if (match.Plan.Feud is { } feud) Tell(match.Plan, brief, feud, type);
             match.Plan.Brief = brief;
 
             // The time it has: a booker lays the card out to fill the show. The scale above is
@@ -198,7 +215,8 @@ namespace WrestlingSim.Engine
             // (measured 15 Nov: written at the scale alone, rival cards filled half to three
             // quarters of their running time and the audience marked them down for it).
             var written = BriefDirector.Write(brief, sides);
-            while (minutes > 0 && written.Minutes + BookedMatch.EntranceMinutes < minutes && brief.Length < MatchScale.Epic)
+            while (minutes > 0 && written.Minutes + BookedMatch.EntranceMinutes < minutes && brief.Length < MatchScale.Epic
+                   || match.Plan.Stipulation == Stipulation.IronMan && written.Minutes < StipulationRules.IronManMinutes && brief.Length < MatchScale.Epic)
             {
                 brief.Length++;
                 written = BriefDirector.Write(brief, sides);
@@ -227,12 +245,13 @@ namespace WrestlingSim.Engine
                 Competence = 1.0
             };
             var available = career.PlayerCanBook()
-                .Where(w => !w.IsInjured(show.Date) && career.Unavailable(w) is null)
+                .Where(w => !w.CannotWork(show.Date) && career.Unavailable(w, show.Date) is null)
                 .ToList();
             double Response(Wrestler w) => career.Response(w, show.Type);
             double Freshness(BookedMatch m) => BoxOffice.StoryBetween(m.Plan, career.FeudBook)?.Familiarity(show.Date) ?? 1.0;
 
-            var card = BookCard(me, available, show.Type, show.Date, career.Shows.Count, Response, Freshness);
+            var card = BookCard(me, available, show.Type, show.Date, career.Shows.Count, Response, Freshness, stories: career.FeudBook);
+            foreach (var m in card.OfType<BookedMatch>()) Dress(m, career.FeudBook, career.Stipulations, show.Type, show.Date);
             var matches = card.OfType<BookedMatch>().ToList();
             int talking = card.Where(c => c is not BookedMatch).Sum(c => c.DurationMinutes);
             int share = matches.Count == 0 ? 0 : (int)(show.RuntimeMinutes * AudienceModel.FullCard - talking) / matches.Count;

@@ -1,0 +1,37 @@
+@* The record book: finished rivalries, the biggest first. *@
+@foreach (var r in Records)
+{
+    <details class="rrecord">
+        <summary>
+            <span class="rrecord__level @(r.PeakLevel >= 8 ? "rlevel__n--top" : "")">@r.PeakLevel</span>
+            <span class="rrecord__body">
+                <strong>@string.Join(" vs ", r.Names)</strong>
+                <span class="small muted">@Rivalries.Name(r.Theme)@(When(r))</span>
+            </span>
+        </summary>
+        <div class="small">
+            <div class="kv"><span>How it ended</span><span>@Rivalries.Name(r.Ending)@(r.Winner is { } w && r.Ending != RivalryEnding.Handshake ? $", won by {w}" : "")</span></div>
+            @if (r.FinalStars is { } final)
+            {
+                <div class="kv"><span>The final match</span><span>@Shown.Stars(final)@(r.FinalShow is { Length: > 0 } show ? $" at {show}" : "")</span></div>
+            }
+            <div class="kv"><span>Matches</span><span>@r.Matches@(r.BestStars > 0 ? $", best {Shown.Stars(r.BestStars)}" : "")</span></div>
+            @if (r.Moments.Count > 0)
+            {
+                <ul class="rmoments mt">
+                    @foreach (var m in r.Moments)
+                    {
+                        <li class="@(m.Major ? "is-major" : "")">@m.Text@(m.Date is { } d ? $", {d:d MMM yyyy}" : "")</li>
+                    }
+                </ul>
+            }
+        </div>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RivalryRecord> Records { get; set; } = [];
+
+    private static string When(RivalryRecord r) =>
+        (r.Started, r.Ended) is ({ } from, { } to) ? $" · {from:MMM yyyy} to {to:MMM yyyy}" : "";
+}

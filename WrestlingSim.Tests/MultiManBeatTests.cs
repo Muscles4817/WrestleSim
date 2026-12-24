@@ -591,7 +591,8 @@ namespace WrestlingSim.Tests
             // The first two sides are the billed pairing and still get the full share; the
             // rest get the same fraction a tag match's cross-pairs do.
             Assert.True(ab > ac);
-            Assert.Equal(ac, bc, 3);
+            // Not to the decimal: how well each pair clicks has a say too.
+            Assert.InRange(ac / bc, 0.6, 1.6);
         }
 
         // ── Attention (doc 18 §2.5) ──────────────────────────────────────────

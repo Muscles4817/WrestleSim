@@ -187,6 +187,18 @@ namespace WrestlingSim.Models
         public bool IsTouring(DateOnly on) => TouringUntil is { } until && on <= until;
 
         /// <summary>
+        /// They lost a loser-leaves match and are gone until this date. Still set after it, until
+        /// they are next seen, which is how their return is recognised.
+        /// </summary>
+        public DateOnly? AwayUntil { get; set; }
+
+        /// <summary>Whether they are gone on a given date, having lost the right to be there.</summary>
+        public bool IsAway(DateOnly on) => AwayUntil is { } until && on < until;
+
+        /// <summary>Hurt or sent away: either way, not somebody who can be booked that day.</summary>
+        public bool CannotWork(DateOnly on) => IsInjured(on) || IsAway(on);
+
+        /// <summary>
         /// What is currently keeping them out, or null if they are fit.
         ///
         /// Stays set after it clears rather than being nulled, so the roster sheet can say

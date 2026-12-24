@@ -32,7 +32,7 @@ else
     <div class="winstrip reveal" style="--d:.16s">
         <span class="winstrip__label">Winner</span>
         <span class="winstrip__who">@result.Winner.RingName</span>
-        <span class="winstrip__how">@FinishLabel()</span>
+        <span class="winstrip__how">@FinishLabel()@(result.Falls is { } falls ? $", {falls.Won} falls to {falls.Lost}" : "")</span>
     </div>
 
     <div class="verdict reveal reveal--pop" style="--d:.3s">
@@ -369,29 +369,10 @@ else
 
         result = new MatchEngine().Execute(booked.Plan, familiarity);
 
-        var update = State.FeudBook.Record(
-            sideA, sideB,
-            heat: result.StarRating * 2.0,
-            tags: new[] { FeudHistoryTag.PriorMatch },
-            date: today);
-
-        update.Feud.RecordMatch(today);
-
-        // Same rule the show simulator applies — a match either settles the story or adds
-        // to the pile of ones that did not.
-        if (booked.Plan.IsBlowOff && booked.Plan.Feud is { } declared)
-        {
-            // A blow-off booked to a DQ or a count-out resolves nothing — doc 20 §6.1.
-            var finish = booked.Plan.Beats.LastOrDefault(x => x.IsFinish);
-            // Doc 20 §6.1: a blow-off has to resolve, and whether a given finish does
-                // depends on the rules it happened under — see StipulationRules.SettlesAFeud.
-                bool settled = finish is null
-                            || StipulationRules.SettlesAFeud(booked.Plan.Stipulation, finish.Type);
-
-            if (settled) declared.BlowOff(today);
-            else declared.RecordBrokenPromise();
-        }
-        else update.Feud.RecordUnresolved();
+        // The same chapter, demands and endings the show simulator applies.
+        var finish = booked.Plan.Beats.LastOrDefault(x => x.IsFinish);
+        var weight = finish is null ? FinishWeight.Decisive : StipulationRules.Weigh(booked.Plan.Stipulation, finish.Type);
+        var (update, _) = State.FeudBook.DevelopMatch(booked.Plan, result, weight, today);
         feudUpdates = new List<FeudUpdate> { update };
 
         // The sandbox's own card memory, so the picker can say "you have just used this

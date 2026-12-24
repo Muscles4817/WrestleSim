@@ -1,37 +1,30 @@
 @if (Meaningful.Count > 0)
 {
     <div class="panel">
-        <div class="panel__title">Feuds</div>
+        <div class="panel__title">Rivalries</div>
 
         @foreach (var update in Meaningful)
         {
             <div class="feud">
                 <div class="feud__top">
                     <span class="feud__names">
-                        @update.Feud.WrestlerA.RingName <span class="faint">vs</span> @update.Feud.WrestlerB.RingName
+                        @string.Join(" vs ", update.Feud.CampNames)
                     </span>
-                    <span class="feud__delta">@Shown.Change(update.HeatAdded) heat</span>
-                    <span class="badge @IntensityBadge(update.LevelAfter)">@update.LevelAfter</span>
+                    @if (update.Ended is not null)
+                    {
+                        <span class="badge badge--gold">Over</span>
+                    }
                 </div>
 
-                <Meter Label="Heat" Value="@update.HeatAfter" Max="50"
-                       ValueText="@($"{update.HeatAfter:F0} / 50")" />
+                <RivalryLevel Level="update.Level" Progress="update.Progress" />
 
-                @if (update.Escalated)
+                @foreach (var note in update.Notes)
                 {
-                    <div class="feud__escalate">
-                        <Icon Name="up" /> Escalated from @update.PreviousLevel to @update.LevelAfter
-                    </div>
+                    <div class="feud__note @(note.StartsWith("Up to level") ? "feud__escalate" : "")">@note</div>
                 }
-
-                @if (update.NewTags.Count > 0)
+                @if (update.Ended is null && update.Freshness < 45)
                 {
-                    <div class="badge-row mt">
-                        @foreach (var tag in update.NewTags)
-                        {
-                            <span class="badge badge--cyan">@tag.Label()</span>
-                        }
-                    </div>
+                    <div class="feud__note">@Rivalries.FreshnessWord(update.Freshness).</div>
                 }
             </div>
         }
@@ -42,11 +35,6 @@
     [Parameter, EditorRequired] public IEnumerable<FeudUpdate> Updates { get; set; } = Array.Empty<FeudUpdate>();
 
     private List<FeudUpdate> Meaningful =>
-        Updates.Where(u => u.HeatAdded > 0.05).ToList();
-
-    /// <summary>
-    /// The heat badge, from the one place that decides it. This map was private here while
-    /// the match builder rendered the same five values with no colour at all.
-    /// </summary>
-    internal static string IntensityBadge(FeudIntensity intensity) => intensity.Badge();
+        Updates.Where(u => (u.HeatAdded > 0.05 || u.Notes.Count > 0) && (u.Level > 0 || u.Ended is not null))
+               .OrderByDescending(u => u.Level).ToList();
 }

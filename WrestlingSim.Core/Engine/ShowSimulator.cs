@@ -3,6 +3,8 @@ using WrestlingSim.Models;
 using WrestlingSim.Models.Segment;
 using WrestlingSim.Models.World;
 
+using WrestlingSim.Models.MatchPlan;
+
 namespace WrestlingSim.Engine
 {
     /// <summary>
@@ -127,7 +129,8 @@ namespace WrestlingSim.Engine
                 {
                     BookedMatch match => RunMatch(
                         match, itemResult, result, i, showDate, show.Name, show.Type, starMaking),
-                    Segment segment   => RunSegment(segment, itemResult, result, showDate),
+                    Segment segment   => RunSegment(
+                        segment, itemResult, result, showDate, show.Name, show.Type),
                     Models.Rumble.RumblePlan rumble => RunRumble(rumble, itemResult, result, showDate, index: i),
                     Models.Rumble.RumbleDraw draw => RunDraw(draw, itemResult, result, showDate, index: i),
 
@@ -253,7 +256,19 @@ namespace WrestlingSim.Engine
             // Everyone who worked the show was seen tonight. Absence is measured from here,
             // so this has to happen for every appearance, not just the ones that won.
             foreach (var wrestler in show.Card.SelectMany(i => i.Wrestlers).Distinct())
+            {
                 wrestler.LastAppearance = showDate;
+
+                // Back from losing a loser-leaves match: the other half of what that ending buys.
+                if (wrestler.AwayUntil is { } away && showDate >= away)
+                {
+                    wrestler.AwayUntil = null;
+                    var back = new StatusChange(wrestler, HeatEconomy.DampenGain(wrestler, Rivalries.ComebackPop), 12,
+                        $"{wrestler.RingName} is back, and the crowd missed them.");
+                    HeatEconomy.Apply(back);
+                    result.StatusChanges.Add(back);
+                }
+            }
 
             // Everything that was not a match worked beat by beat: talking is presence, and a
             // rumble or a draw is a match in their own style.
@@ -445,7 +460,7 @@ namespace WrestlingSim.Engine
                 itemResult.Notes.Add(
                     $"The drum was worth {result.Credibility * 100:F0}% of what an honest one is.");
 
-            showResult.FeudUpdates.AddRange(_feudBook.RecordSegment(
+            showResult.FeudUpdates.AddRange(_feudBook.DevelopTogether(
                 result.HeatParticipants, result.HeatGenerated, result.HistoryTags, showDate));
 
             return result.FinalScore;
@@ -668,16 +683,36 @@ namespace WrestlingSim.Engine
             }
 
             // ── Championships ────────────────────────────────────────────────
+            int titlesBefore = showResult.TitleUpdates.Count;
             ResolveTitles(match, engineResult, weight, itemResult, showResult, showDate, showName);
 
             // ── Feud ─────────────────────────────────────────────────────────
-            // A match between rivals is itself a chapter in the feud.
+            // A match between rivals is itself a chapter in the rivalry, and sometimes the last.
             double heat = engineResult.StarRating * 2.0;
 
-            var update = _feudBook.Record(
-                sideA, sideB, heat, tags: new[] { FeudHistoryTag.PriorMatch }, date: showDate);
+            bool champion = _titles is not null
+                && match.Plan.AllParticipants.Any(w => _titles.HeldBy(w).Any());
+            var (update, aftermath) = _feudBook.DevelopMatch(
+                match.Plan, engineResult, weight, showDate, showType, showName,
+                titleChanged: showResult.TitleUpdates.Skip(titlesBefore).Any(t => t.Event == TitleEvent.Changed),
+                championInvolved: champion);
 
-            update.Feud.RecordMatch(showDate);
+            foreach (var note in update.Notes) itemResult.Notes.Add(note);
+            foreach (var change in aftermath)
+            {
+                HeatEconomy.Apply(change);
+                if (change.IsMeaningful) showResult.StatusChanges.Add(change);
+            }
+
+            if (engineResult.Falls is { } falls)
+                itemResult.Notes.Add($"Final score: {engineResult.Winner.RingName} {falls.Won}, {engineResult.Loser.RingName} {falls.Lost}.");
+
+            if (match.Plan is { IsBlowOff: true, LoserLeaves: true } && weight != FinishWeight.Protected)
+                foreach (var w in losers)
+                {
+                    w.AwayUntil = showDate.AddDays(Rivalries.AwayDays);
+                    itemResult.Notes.Add($"{w.RingName} has to leave. You cannot book them until {w.AwayUntil:d MMM}.");
+                }
 
             // In a multi-man match sides A and B are not "the two sides" — they are the
             // first two listed, and everybody in there wrestled everybody. Recording only
@@ -688,49 +723,15 @@ namespace WrestlingSim.Engine
             // The other pairs get the same fraction the cross-pairs of a tag match get, and
             // for the same reason: they were in there together, which is not the same as
             // having had the match.
+            var nearby = new RivalryStep(RivalryBeat.Shared, heat * CrossPairHeatShare) { Date = showDate };
             if (match.Plan.IsMultiMan)
             {
                 for (int i = 0; i < match.Plan.Sides.Count; i++)
                 for (int j = i + 1; j < match.Plan.Sides.Count; j++)
                 {
                     if (i == 0 && j == 1) continue;      // recorded in full above
-                    _feudBook.Record(match.Plan.Sides[i].Members, match.Plan.Sides[j].Members,
-                                     heat * CrossPairHeatShare, date: showDate);
+                    _feudBook.Develop(match.Plan.Sides[i].Members, match.Plan.Sides[j].Members, nearby);
                 }
-            }
-
-            // Did this settle anything? Doc 20 §6 — a blow-off resolves, and until one does
-            // the audience is being asked to keep caring about a question nobody is
-            // answering. Past the third such match they stop, and the pairing carries that
-            // for good (§9's interference loop: nothing resolves, so nothing matters).
-            if (match.Plan.IsBlowOff && match.Plan.Feud is { } declared)
-            {
-                // A blow-off has to *resolve* — doc 20 §6.1 puts that first. Booked to a
-                // disqualification, a count-out or a run-in it settles nothing, and it
-                // costs more than an ordinary unfinished match because the crowd was told
-                // this was the ending.
-                if (weight == FinishWeight.Protected)
-                {
-                    declared.RecordBrokenPromise();
-                    itemResult.Notes.Add(
-                        $"The {declared.SideAName}–{declared.SideBName} blow-off settled nothing. " +
-                        "They were promised an ending and did not get one.");
-                }
-                else
-                {
-                    declared.BlowOff(showDate);
-                    itemResult.Notes.Add(
-                        $"The {declared.SideAName}–{declared.SideBName} feud is settled. That story is over.");
-                }
-            }
-            else
-            {
-                var beforeDistrust = update.Feud.Distrust;
-                update.Feud.RecordUnresolved();
-                if (update.Feud.Distrust > beforeDistrust)
-                    itemResult.Notes.Add(
-                        $"{update.Feud.MatchesSinceHot} matches and nothing settled — the crowd is " +
-                        "starting to believe this is not going anywhere.");
             }
 
             showResult.FeudUpdates.Add(update);
@@ -754,9 +755,9 @@ namespace WrestlingSim.Engine
                     engineResult.StarRating, aggrievedLost, aggrievedPinned);
                 if (blame <= 0) continue;
 
-                var blamed = _feudBook.Record(
-                    moment.Against, moment.By, blame,
-                    tags: new[] { FeudHistoryTag.PersonalInsult }, date: showDate);
+                var blamed = _feudBook.Develop(
+                    [moment.Against], [moment.By], new RivalryStep(RivalryBeat.Shared, blame) { Date = showDate },
+                    [FeudHistoryTag.PersonalInsult]);
 
                 showResult.FeudUpdates.Add(blamed);
 
@@ -778,7 +779,7 @@ namespace WrestlingSim.Engine
             {
                 foreach (var a in sideA)
                 foreach (var b in sideB)
-                    _feudBook.Record(a, b, heat * CrossPairHeatShare, date: showDate);
+                    _feudBook.Develop([a], [b], nearby);
             }
 
             // ── Teams ────────────────────────────────────────────────────────
@@ -844,7 +845,7 @@ namespace WrestlingSim.Engine
         }
 
         private double RunSegment(Segment segment, CardItemResult itemResult, ShowResult showResult,
-            DateOnly showDate)
+            DateOnly showDate, string showName, ShowType? showType)
         {
             var segResult = new SegmentSimulator(_seed, _creative).Simulate(segment);
             itemResult.SegmentResult = segResult;
@@ -857,10 +858,16 @@ namespace WrestlingSim.Engine
             foreach (var change in segResult.OvernessChanges)
                 itemResult.Notes.Add($"{change.Wrestler.RingName} popularity {change.Delta:+0;-0}.");
 
-            var updates = _feudBook.RecordSegment(
-                segment.Participants, segResult.HeatGenerated, segResult.HistoryTags, showDate);
+            var updates = _feudBook.DevelopSegment(segment, segResult.HeatGenerated, segResult.HistoryTags,
+                new RivalryStep(RivalryBeat.Talk, 0)
+                {
+                    Date = showDate, Show = showType, ShowName = showName, Injury = segResult.Injured is not null,
+                    ChampionInvolved = _titles is not null && segment.Participants.Any(w => _titles.HeldBy(w).Any())
+                });
 
             showResult.FeudUpdates.AddRange(updates);
+            foreach (var update in updates.Where(u => u.Feud.Level >= 2))
+                foreach (var note in update.Notes) itemResult.Notes.Add(note);
 
             return segResult.Score;
         }

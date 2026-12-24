@@ -3144,6 +3144,9 @@ location. A menu entry that is a mechanical duplicate of the one above it is a m
 so it is not offered. The same reasoning excludes Hell in a Cell, Ladder/TLC and the permanent
 stakes — those are paid for with bodies and with roster departures, and there is neither a
 match injury model nor a way to write somebody off.
+**Superseded 24 Dec 2026:** both now exist, so Ladder, Tables, Submission and Iron Man matches and a
+loser-leaves ending are built. See [wrestler model](wrestler-model.md) and [rivalries](rivalries.md).
+Hell in a Cell is still out.
 
 ### The interaction worth knowing
 
@@ -3246,9 +3249,9 @@ library under I Quit offers **27 of 27** picks enabled, where before it offered 
 - **Falls Count Anywhere**, until the engine has a notion of where a match is happening.
 - **Hell in a Cell and Ladder/TLC**, until a match can injure somebody. A spectacle stipulation
   that costs nothing is a rating multiplier, which is the thing the two prices above exist to
-  prevent.
+  prevent. *(Ladder and Tables are built since 24 Dec 2026, and injure people more often.)*
 - **Career, Mask, Hair, Loser Leaves Town**, until there is a way to write somebody off the
-  roster with a story.
+  roster with a story. *(Loser leaves is built since 24 Dec 2026, for eight weeks.)*
 - **War Games**, which is a format rather than a stipulation — staggered entry into a cage, and
   much closer to the Rumble than to this.
 - **The cage keeping anybody out.** There are no managers, seconds or stables, so the most
@@ -3772,7 +3775,9 @@ checked again on the night, and that check disables the button rather than warni
   stops where it can still tell the truth about what happens next.
 - **Stipulations do not raise risk.** A ladder match and a technical exhibition of the same
   intensity are the same roll. `Stipulation` is on the plan and the hook is a one-line
-  multiplier; it is out because nothing has measured what it should be.
+  multiplier; it is out because nothing has measured what it should be. *(No longer true since
+  24 Dec 2026: `StipulationRules.Danger`, from ×1 for submission to ×1.9 for ladder. The figures are
+  chosen, not measured against real matches.)*
 - **Nobody is written off television.** An injured wrestler is refused at the builder and
   that is all — no automatic angle, no title vacated, no storyline consequence.
 - **Segments cannot hurt anybody**, so a beatdown angle is free. Same gap the fatigue meters

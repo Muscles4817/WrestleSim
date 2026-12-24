@@ -710,6 +710,7 @@ Each wrestler has:
 **Other**
 - Overness (0–100), Momentum (−100…+100), Charisma (0–5), Wrestling Style, Division, Moveset, Signatures
 - Traits and experience, and the four skills shown as stars — see [the wrestler model](docs/wrestler-model.md)
+- Rivalries on ten levels, with freshness, themes, what fans want and a record book — see [rivalries](docs/rivalries.md)
 
 `CardPosition` (Main event → Enhancement) is derived from popularity rather than stored,
 so it can never drift out of sync. The booking screens group by it.

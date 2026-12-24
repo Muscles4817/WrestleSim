@@ -110,7 +110,8 @@ namespace WrestlingSim.Tests
             var sides = Styles(WrestlingStyle.Technical, WrestlingStyle.Technical);
             var feud = new Feud
             {
-                SideA = [sides[0].Members[0]], SideB = [sides[1].Members[0]], Intensity = intensity
+                SideA = [sides[0].Members[0]], SideB = [sides[1].Members[0]], Intensity = intensity,
+                History = [FeudHistoryTag.PersonalInsult]
             };
 
             var reading = MatchExpectation.Of(sides, feud);
@@ -329,7 +330,8 @@ namespace WrestlingSim.Tests
             {
                 SideA     = [plan.Sides[0].Members[0]],
                 SideB     = [plan.Sides[1].Members[0]],
-                Intensity = FeudIntensity.Hot
+                Intensity = FeudIntensity.Hot,
+                History   = [FeudHistoryTag.PersonalInsult]
             });
 
             var result = new MatchEngine(StableSeed.From("expectation")).Execute(plan);

@@ -579,6 +579,8 @@ namespace WrestlingSim.Engine
             if (Math.Abs(wrestler.Momentum) < 0.05) wrestler.Momentum = 0;
 
             var lastSeen = wrestler.LastAppearance ?? since;
+            // Fans know why somebody who lost a loser-leaves match is not there.
+            if (wrestler.AwayUntil is { } away && away > lastSeen) lastSeen = away;
             int absent   = today.DayNumber - lastSeen.DayNumber;
 
             if (absent <= AbsenceGraceDays) return;

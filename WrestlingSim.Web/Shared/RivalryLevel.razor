@@ -1,0 +1,26 @@
+@* How big a rivalry is: ten marks, filled to its level, the next one part filled. The number
+   leads, because that is what gets said out loud ("a level 7"). *@
+<div class="rlevel @(Small ? "rlevel--small" : "")" role="img" aria-label="@Words" title="@Words">
+    <span class="rlevel__n @Tone">@Level</span>
+    <span class="rlevel__pips" aria-hidden="true">
+        @for (int i = 1; i <= Feud.MaxLevel; i++)
+        {
+            var fill = i <= Level ? 1 : i == Level + 1 ? Progress : 0;
+            <span class="rlevel__pip"><span class="rlevel__fill rlevel__fill--@Band(i)" style="width:@((fill * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span></span>
+        }
+    </span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Level { get; set; }
+
+    /// <summary>How far through the level, 0–1.</summary>
+    [Parameter] public double Progress { get; set; }
+
+    [Parameter] public bool Small { get; set; }
+
+    private string Words => $"Level {Level} out of {Feud.MaxLevel}";
+    private string Tone => Level >= 8 ? "rlevel__n--top" : "";
+
+    private static string Band(int i) => i >= 8 ? "top" : i >= 5 ? "hot" : "warm";
+}

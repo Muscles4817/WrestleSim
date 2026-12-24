@@ -40,6 +40,26 @@ Humourless), five with no opposite, and twelve unlocked by four or five stars in
 - **The owner's reads** set Rhea Ripley (acts better than she speaks), LA Knight, Gunther, Cody Rhodes
   and Darby Allin (presence against talking). The other assignments are Claude's first pass.
 
+## Match styles and gimmick matches
+
+- **Fit** (`Engine/MatchFit.cs`). Every kind of match gets one to five stars for the people in it: what
+  the crowd came for plus what their traits do in it. Three stars neither helps nor hurts. Over 100
+  random real pairs the fit and the engine agree at r = 0.86, and booking the suggested kind gives up
+  1.0 point out of 100 where a random one gives up 6.1.
+- **Four more gimmick matches** (`Engine/StipulationRules.cs`):
+
+| | How it is won | Suits | Rivalry level | Hurt more often |
+|---|---|---|---|---|
+| Submission | a tap-out only | technicians, grapplers | 3 | no |
+| Tables | through a table | powerhouses, brawlers | 3 | ×1.6 |
+| Ladder | climb and take it | high flyers | 5, or 3 for a title | ×1.9 |
+| Iron Man | most falls, one against one, 20 minutes or more | grapplers, Ring Generals | 5, or 3 for a title | ×1.1 |
+
+- The older ones now hurt people too: cage ×1.3, last man standing ×1.4, no DQ and I Quit ×1.2.
+- Submission and iron man matches are contests, not fights, so Old School, Delicate and Plays It Safe
+  do not mind them, and Hard as Nails, Fearless and the brawling traits get nothing from them.
+- An iron man match reports a score. Its falls are not separate beats.
+
 ## What moved
 
 - `Promos.Centring` 0.298 → 0.254, re-measured.
@@ -49,8 +69,7 @@ Humourless), five with no opposite, and twelve unlocked by four or five stars in
 
 ## Not built
 
-- The ten-level rivalries, Ladder, Tables, Submission and Iron Man matches, and match styles chosen
-  by the fit between two people. Those are the next step.
+- (The ten-level rivalries that were listed here are built: see [rivalries](rivalries.md).)
 - Traits are fixed. Nobody gains or loses one over a career, except those from style stars.
 - Traits do nothing in a battle royal, and only the injury ones count on a house-show loop.
 - Contract traits move what somebody asks for. There is no morale, so nobody sulks.

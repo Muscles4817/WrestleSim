@@ -864,7 +864,7 @@ namespace WrestlingSim.Engine
                 StipulationStakes = StipulationRules.StakesBonus(
                     plan.Stipulation,
                     plan.Feud?.Intensity ?? FeudIntensity.None,
-                    daysSinceStipulation)
+                    daysSinceStipulation, plan.TitleAtStake is not null)
             };
 
             InitialiseState(ctx);
@@ -918,7 +918,8 @@ namespace WrestlingSim.Engine
                 double risk = InjuryRisk.PerBeat(
                     wrestler, beat.Intensity, ctx.State.BeatIndex,
                     ctx.For(wrestler).BaseConditioning,
-                    ctx.Opponent(wrestler), tier, part, ctx.Date);
+                    ctx.Opponent(wrestler), tier, part, ctx.Date)
+                    * StipulationRules.Danger(ctx.Plan.Stipulation);
 
                 if (_injuryRand.NextDouble() >= risk) continue;
 
@@ -1987,7 +1988,8 @@ namespace WrestlingSim.Engine
             // story the audience was never told mattered lands at 0.72, which is *worse*
             // than not declaring one. Same shape as the unearned-finish rule in ApplyFinish
             // and the unearned hot tag: a payoff is worth what was spent buying it.
-            if (plan.IsBlowOff && beat.IsFinish) return feud.BlowOffPayoff;
+            if (plan.IsBlowOff && beat.IsFinish)
+                return feud.BlowOffPayoff * (plan.LoserLeaves ? Rivalries.LeavingStakes(feud.Level) : 1.0);
 
             if (resonanceActive)
                 return feud.IntensityMultiplier;
@@ -2362,6 +2364,9 @@ namespace WrestlingSim.Engine
                 $"COVER! One — Two — NO! {other.RingName} gets a shoulder up at the last possible moment!",
                 $"{control.RingName} with the hook of the leg — two count only! {other.RingName} still breathing!"
             ));
+            if (StipulationRules.NearlyLine(ctx.Plan.Stipulation, control.RingName, other.RingName,
+                    ctx.Plan.TitleAtStake?.Name, timesUsed) is { } nearly)
+                r.Commentary[^1] = nearly;
             r.Commentary.Add(diminish < 0.6
                 ? Pick(
                     $"This crowd cannot believe {other.RingName} is STILL in this!",
@@ -3297,6 +3302,10 @@ namespace WrestlingSim.Engine
                     break;
             }
 
+            if (StipulationRules.EndLine(ctx.Plan.Stipulation, beat.Type, control.RingName, other.RingName,
+                    char.ToUpperInvariant(finishName[0]) + finishName[1..], ctx.Plan.TitleAtStake?.Name) is { } ending)
+                r.Commentary[^1] = ending;
+
             // Shared finish contributions
             double styleSkill = control.RingSkills.GetStyleProficiency(control.Style);
             r.TechnicalContribution = 5.5 * (styleSkill / 5.0) * iMod * earnedMultiplier
@@ -3502,6 +3511,10 @@ namespace WrestlingSim.Engine
                 Reaction           = state.Reaction,
                 Familiarity        = ctx.Familiarity,
                 Stipulation        = ctx.Plan.Stipulation,
+                Falls              = ctx.Plan.Stipulation == Stipulation.IronMan
+                    ? StipulationRules.IronManScore(ctx.Plan.Beats.Sum(b => b.DurationMinutes),
+                        ctx.Plan.Brief is { } told && (told.Story == MatchStory.Showcase || told.Finish == FinishKind.Dominant))
+                    : null,
                 Injuries           = hurt,
                 StipulationStakes  = ctx.StipulationStakes,
                 Breakdown          = new ScoreBreakdown

@@ -487,54 +487,42 @@
 @if (step == FeudStep)
 {
     <div class="panel">
-        <div class="panel__title">Feud</div>
+        <div class="panel__title">Rivalry</div>
 
-        @if (existingFeud is not null && existingFeud.Intensity > FeudIntensity.None)
+        @if (existingFeud is { Level: > 0 } live)
         {
-            <p class="small muted">
-                @PairingName have history you have booked. Using it raises the crowd's
-                starting energy and unlocks feud-gated beats.
-            </p>
-
             <button class="pick @(feudChoice == FeudChoice.UseExisting ? "is-selected" : "")"
                     @onclick="() => feudChoice = FeudChoice.UseExisting">
                 <span class="pick__body">
                     <span class="pick__name">
-                        Use the booked feud
-                        <span class="badge @FeudUpdates.IntensityBadge(existingFeud.Intensity)">@existingFeud.Intensity</span>
+                        Make it part of their rivalry
+                        <span class="badge badge--cyan">@Rivalries.Name(live.Theme)</span>
                     </span>
                     <span class="pick__desc">
-                        @existingFeud.Heat.ToString("F0") heat · @existingFeud.MatchCount match@(existingFeud.MatchCount == 1 ? "" : "es")
-                        @if (existingFeud.History.Count > 0)
-                        {
-                            <text> · @string.Join(", ", existingFeud.History)</text>
-                        }
+                        <RivalryLevel Level="live.Level" Progress="live.LevelProgress" Small="true" />
+                        @Rivalries.FreshnessWord(live.Freshness). @Rivalries.Advice(live, State.Career?.CurrentDate)
                     </span>
                 </span>
             </button>
-        }
-        else
-        {
-            <div class="notice notice--info">
-                @PairingName have no booked history. Book segments between them to build a
-                feud properly, or declare one by hand below.
-            </div>
         }
 
         <div class="picks mt">
             <button class="pick @(feudChoice == FeudChoice.Declare ? "is-selected" : "")"
                     @onclick="() => feudChoice = FeudChoice.Declare">
                 <span class="pick__body">
-                    <span class="pick__name">Declare a feud by hand</span>
-                    <span class="pick__desc">Written into the feud book so later segments build on it.</span>
+                    <span class="pick__name">@(existingFeud is { Level: > 0 } ? "Change the story" : "Start a rivalry")</span>
+                    <span class="pick__desc">
+                        @(State.InCareer ? "Say what it is about. The level has to be earned on your shows."
+                                         : "Say what it is about and how big it already is.")
+                    </span>
                 </span>
             </button>
 
             <button class="pick @(feudChoice == FeudChoice.None ? "is-selected" : "")"
                     @onclick="() => feudChoice = FeudChoice.None">
                 <span class="pick__body">
-                    <span class="pick__name">No feud</span>
-                    <span class="pick__desc">A straight contest with nothing personal behind it.</span>
+                    <span class="pick__name">Just a match</span>
+                    <span class="pick__desc">Nothing personal behind it. It can still turn into something.</span>
                 </span>
             </button>
         </div>
@@ -543,32 +531,49 @@
         {
             <div class="panel panel--flat mt">
                 <div class="field">
-                    <span class="field__label">Intensity</span>
-                    <select class="select" @bind="declaredIntensity">
-                        @foreach (var i in new[] { FeudIntensity.Cold, FeudIntensity.Building, FeudIntensity.Hot, FeudIntensity.Nuclear })
+                    <span class="field__label">What it is about</span>
+                    <div class="chips">
+                        @foreach (var theme in Enum.GetValues<RivalryTheme>().Where(t => t != RivalryTheme.Betrayal || !State.InCareer || existingFeud?.HasTag(FeudHistoryTag.Betrayal) == true))
                         {
-                            <option value="@i">@i — @Feud.HeatFor(i).ToString("F0") heat</option>
-                        }
-                    </select>
-                </div>
-
-                <div class="field mt">
-                    <span class="field__label">History tags</span>
-                    <div class="badge-row">
-                        @foreach (var tag in Enum.GetValues<FeudHistoryTag>())
-                        {
-                            <button class="btn btn--sm @(declaredTags.Contains(tag) ? "btn--primary" : "btn--ghost")"
-                                    @onclick="() => ToggleTag(tag)">
-                                @tag
-                            </button>
+                            <button class="chip @(declaredTheme == theme ? "is-active" : "")" @onclick="() => declaredTheme = theme">@Rivalries.Name(theme)</button>
                         }
                     </div>
+                    @if (existingFeud is { Level: > 2 } && existingFeud.Theme != declaredTheme)
+                    {
+                        <div class="small muted mt">Changing it at this point costs some freshness.</div>
+                    }
                 </div>
+
+                @if (!State.InCareer)
+                {
+                    <div class="field mt">
+                        <span class="field__label">How big it already is</span>
+                        <select class="select" @bind="declaredIntensity">
+                            @foreach (var i in new[] { FeudIntensity.Cold, FeudIntensity.Building, FeudIntensity.Hot, FeudIntensity.Nuclear })
+                            {
+                                <option value="@i">Level @Feud.LevelFor(Feud.HeatFor(i))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="field mt">
+                        <span class="field__label">What has happened between them</span>
+                        <div class="badge-row">
+                            @foreach (var tag in Enum.GetValues<FeudHistoryTag>())
+                            {
+                                <button class="btn btn--sm @(declaredTags.Contains(tag) ? "btn--primary" : "btn--ghost")"
+                                        @onclick="() => ToggleTag(tag)">
+                                    @tag.Label()
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
             </div>
         }
 
-        @* The blow-off declaration. Only offered where it means something — you cannot
-           settle a story that has no feud attached, and you cannot settle one twice. *@
+        @* The ending. Only offered where it means something: you cannot settle a story that
+           has nothing in it, and you cannot settle one twice. *@
         @if (feudChoice != FeudChoice.None && !AlreadyConcluded)
         {
             <div class="panel panel--flat mt">
@@ -576,35 +581,68 @@
                         @onclick="() => isBlowOff = !isBlowOff">
                     <span class="pick__body">
                         <span class="pick__name">
-                            This is the blow-off
+                            This is the final match
                             <span class="badge @(BlowOffWorthIt ? "badge--gold" : "badge--heel")">
-                                @Shown.Factor(BlowOffPayoff) on the finish@(BlowOffWorthIt ? "" : " — unearned")
+                                @Shown.Factor(BlowOffPayoff) on the finish
                             </span>
                         </span>
                         <span class="pick__desc">
-                            The story ends here. The feud is settled, its heat goes to zero, and
-                            this pairing starts again from nothing. It has to <em>end</em>, though —
-                            a blow-off booked to a disqualification or a count-out settles nothing
-                            and costs more than not declaring one.
+                            The rivalry ends here and goes in the record book. It has to have a real
+                            finish: a disqualification or a count-out settles nothing and fans will
+                            not forgive it.
                         </span>
                     </span>
                 </button>
 
+                @if (isBlowOff)
+                {
+                    @if (State.InCareer && !IsMultiMan)
+                    {
+                        <button class="pick mt @(loserLeaves ? "is-selected" : "")" @onclick="() => { loserLeaves = !loserLeaves; handshake = false; }">
+                            <span class="pick__body">
+                                <span class="pick__name">Loser has to leave</span>
+                                <span class="pick__desc">
+                                    The loser is gone for @(Rivalries.AwayDays / 7) weeks. You still pay them, and they come back to a big reaction.
+                                    @(PendingLevel < Rivalries.LeavingLevel
+                                        ? $"Below level {Rivalries.LeavingLevel} nobody believes it, and the finish suffers."
+                                        : "The winner gets more out of it than any other ending.")
+                                </span>
+                            </span>
+                        </button>
+                    }
+                    <button class="pick mt @(handshake ? "is-selected" : "")" @onclick="() => { handshake = !handshake; loserLeaves = false; }">
+                        <span class="pick__body">
+                            <span class="pick__name">Shake hands afterwards</span>
+                            <span class="pick__desc">
+                                @(PendingTheme == RivalryTheme.Respect
+                                    ? "Lifts them both, winner and loser. This is how a rivalry built on respect should end."
+                                    : "Shares the reward between them, but it is worth less than a clean win unless the rivalry is about respect.")
+                            </span>
+                        </span>
+                    </button>
+
+                    @if (PendingLevel >= 5 && TraitSetting.Show is { } night && night != ShowType.PremiumEvent)
+                    {
+                        <div class="notice notice--info mt">
+                            It will be a huge match tonight. But what it does for the two of them
+                            afterwards is worth @Shown.Percent(Rivalries.StageFor(night)) of what a premium event would give.
+                        </div>
+                    }
+                }
+
                 @if (!BlowOffWorthIt)
                 {
                     <div class="notice notice--warn mt">
-                        This feud is @PendingIntensity. A blow-off is worth what was built —
-                        settling a story the audience was never told mattered lands
-                        <strong>worse</strong> than not declaring one at all. Build it to Hot first.
+                        @(PendingLevel >= 5
+                            ? "It has gone stale, so the ending will not land the way its level deserves. It is still better than dragging it on."
+                            : $"This is only level {PendingLevel}. An ending is worth what was built, and below level 3 it makes the match worse. Level 5 is where it starts to pay.")
                     </div>
                 }
                 else if (existingFeud is { } tired && tired.MatchesSinceHot > Feud.PatienceMatches)
                 {
                     <div class="notice notice--warn mt">
-                        @tired.MatchesSinceHot matches and nothing settled. The crowd has started
-                        to assume this one is not going anywhere either, and this pairing is
-                        drawing @((int)Math.Round(tired.Credibility * 100))% of what it should.
-                        Settling it earns some of that back.
+                        @tired.MatchesSinceHot matches and nothing settled. Fans have started to
+                        assume this is not going anywhere. Ending it earns some of that back.
                     </div>
                 }
             </div>
@@ -612,8 +650,7 @@
         else if (AlreadyConcluded)
         {
             <div class="notice notice--info mt">
-                This feud has already been blown off. That story is over — these two need a new
-                reason to fight before there is anything to settle.
+                Their last rivalry is over. A new one can start from here.
             </div>
         }
     </div>
@@ -634,10 +671,10 @@
     <div class="panel">
         <div class="panel__title">The stipulation</div>
         <div class="picks">
-            @foreach (var st in Enum.GetValues<Stipulation>())
+            @foreach (var st in Enum.GetValues<Stipulation>().Where(x => x != Stipulation.IronMan || (sideCount == 2 && sideSize == 1)))
             {
                 var stip = st;
-                var earned = StipulationRules.Escalation(stip, FeudReached) >= 0;
+                var earned = StipulationRules.Escalation(stip, FeudReached, title is not null) >= 0;
                 <button class="pick @(stipulation == stip ? "is-selected" : "")"
                         @onclick="() => stipulation = stip">
                     <span class="pick__body">
@@ -645,7 +682,7 @@
                             @StipulationRules.Label(stip)
                             @if (stip != Stipulation.None && !earned)
                             {
-                                <span class="badge badge--heel">needs @StipulationRules.Demands(stip)+</span>
+                                <span class="badge badge--heel">needs level @StipulationRules.DemandsLevel(stip, title is not null)</span>
                             }
                         </span>
                         @* One span, because .pick__desc is inline and a second one runs on
@@ -661,12 +698,12 @@
 
         @if (stipulation != Stipulation.None)
         {
-            @if (StipulationRules.Escalation(stipulation, FeudReached) < 0)
+            @if (StipulationRules.Escalation(stipulation, FeudReached, title is not null) < 0)
             {
                 <div class="notice notice--warn mt">
                     <strong>The story has not got there.</strong>
-                    @StipulationRules.Label(stipulation) wants a @StipulationRules.Demands(stipulation)
-                    feud and this one is @FeudReached. A stipulation nobody earned tells the room
+                    @StipulationRules.Label(stipulation) wants a level @StipulationRules.DemandsLevel(stipulation, title is not null)
+                    rivalry and this one is level @PendingLevel. A stipulation nobody earned tells the room
                     the promotion has run out of ideas — it is worth
                     <strong>@Shown.Whole(StipulationStakes * 10) crowd energy</strong>, which is worse
                     than booking nothing.
@@ -707,6 +744,10 @@
             <div class="expect__wants">@BriefCritique.Name(Promised.Wants)</div>
             <div class="expect__reading">@MatchExpectation.Say(Promised)</div>
         </div>
+        @if (SidesComplete)
+        {
+            <div class="mt"><StoryFits Setting="TraitSetting" Feud="feud ?? existingFeud" Picked="brief.Story" OnPick="PickStory" /></div>
+        }
     </div>
 
     @* One tap for the common cases. These are the old structure list, kept by name, and
@@ -930,11 +971,10 @@
         @if (feud is not null)
         {
             <div class="notice notice--tip mt">
-                <strong class="@feud.Intensity.Badge()">@feud.Intensity feud</strong> — @feud.Heat.ToString("F0") heat,
-                +@feud.StartingEnergyBonus starting crowd energy.
-                @if (feud.History.Count > 0)
+                <strong>Level @feud.Level rivalry.</strong>
+                @foreach (var line in RivalryOutlook(feud))
                 {
-                    <text> History: @string.Join(", ", feud.History).</text>
+                    <div class="@(line.Good == true ? "grade--great" : line.Good == false ? "grade--poor" : "")">@line.Text</div>
                 }
             </div>
         }
@@ -1466,7 +1506,7 @@
         State.Career is { } career ? career.Stipulations.DaysSince(stip, PricedOn) : null;
 
     private double StipulationStakes =>
-        StipulationRules.StakesBonus(stipulation, FeudReached, DaysSince(stipulation));
+        StipulationRules.StakesBonus(stipulation, FeudReached, DaysSince(stipulation), title is not null);
 
     private string FreshnessLabel(Stipulation stip)
     {
@@ -1484,8 +1524,8 @@
 
     /// <summary>Anybody in this match who is hurt on the night it happens.</summary>
     private List<(Wrestler W, string Note)> Unavailable =>
-        Chosen.Where(w => w.Injury?.KeepsOut(BookingDay) == true)
-              .Select(w => (w, w.Injury!.Reason(BookingDay)))
+        Chosen.Where(w => w.CannotWork(BookingDay))
+              .Select(w => (w, w.IsAway(BookingDay) ? Career.AwayNote(w) : w.Injury!.Reason(BookingDay)))
               .ToList();
 
     /// <summary>
@@ -1601,7 +1641,7 @@
     {
         >= 0.99 => "Enough time has passed that the crowd will take it as new.",
         >= 0.88 => "Still worth running.",
-        >= 0.75 => "Getting familiar. A hot feud makes the third one feel like an ending.",
+        >= 0.75 => "Getting familiar. A strong rivalry makes the third one feel like an ending.",
         >= 0.60 => "Three matches is the natural life of a pairing. This is past it.",
         _       => "Rest this one. Time is the only thing that brings it back."
     };
@@ -1611,18 +1651,46 @@
 
     /// <summary>The booker declaring that this match ends the story. See MatchPlan.IsBlowOff.</summary>
     private bool isBlowOff;
+    private bool handshake;
+    private bool loserLeaves;
+    private RivalryTheme declaredTheme = RivalryTheme.Grudge;
 
     /// <summary>
-    /// The intensity the blow-off would actually be priced at — the booked feud's when
-    /// using one, the declared level when declaring one. Priced before the feud exists,
-    /// which is why <see cref="Feud.PayoffFor"/> is a static.
+    /// The stage the rivalry will be at when this match starts: the one they have, or the one
+    /// being declared. A career cannot declare a level, only a story, so declaring one there
+    /// starts it at the bottom. Priced before the feud exists.
     /// </summary>
-    private FeudIntensity PendingIntensity => feudChoice == FeudChoice.UseExisting
-        ? existingFeud?.Intensity ?? FeudIntensity.None
-        : declaredIntensity;
+    private FeudIntensity PendingIntensity => feudChoice switch
+    {
+        FeudChoice.UseExisting => existingFeud?.Intensity ?? FeudIntensity.None,
+        FeudChoice.Declare     => (FeudIntensity)Math.Max((int)(existingFeud?.Intensity ?? FeudIntensity.None), (int)DeclaredStage),
+        _                      => FeudIntensity.None
+    };
 
-    private double BlowOffPayoff => Feud.PayoffFor(PendingIntensity);
-    private bool BlowOffWorthIt => PendingIntensity >= FeudIntensity.Hot;
+    private FeudIntensity DeclaredStage => State.InCareer ? FeudIntensity.Cold : declaredIntensity;
+
+    private int PendingLevel => feudChoice switch
+    {
+        FeudChoice.None    => 0,
+        FeudChoice.Declare => Math.Max(existingFeud?.Level ?? 0, Feud.LevelFor(Feud.HeatFor(DeclaredStage))),
+        _                  => existingFeud?.Level ?? 0
+    };
+
+    private RivalryTheme PendingTheme => feudChoice == FeudChoice.Declare ? declaredTheme : existingFeud?.Theme ?? declaredTheme;
+
+    private double BlowOffPayoff => Feud.PayoffFor(PendingLevel, existingFeud?.Freshness ?? 100);
+    private bool BlowOffWorthIt => PendingLevel >= 5 && BlowOffPayoff >= 1.15;
+
+    /// <summary>What this match would mean to the rivalry, before it is run.</summary>
+    private IReadOnlyList<(string Text, bool? Good)> RivalryOutlook(Feud f) =>
+        Rivalries.Outlook(f, new RivalryStep(
+            stipulation != Stipulation.None ? RivalryBeat.GimmickMatch : title is not null ? RivalryBeat.TitleMatch : RivalryBeat.Match, 0)
+        {
+            CameOutAhead = Members(brief.WinningSide).FirstOrDefault(),
+            Settled      = beats.LastOrDefault(b => b.IsFinish) is not { } finish || StipulationRules.SettlesAFeud(stipulation, finish.Type),
+            Final        = isBlowOff,
+            Rules        = stipulation
+        });
     private bool AlreadyConcluded =>
         feudChoice == FeudChoice.UseExisting && existingFeud is { Concluded: true };
 
@@ -1919,6 +1987,14 @@
         WriteTheMatch(reroll: false);
     }
 
+    /// <summary>One tap on a kind of match: the same as choosing it in the brief.</summary>
+    private void PickStory(MatchStory story)
+    {
+        brief.Story = story;
+        if (beatsEdited) briefStale = true;
+        else WriteTheMatch(reroll: false);
+    }
+
     private void WriteTheMatch() => WriteTheMatch(reroll: true);
 
     /// <summary>
@@ -1933,6 +2009,10 @@
         if (!SidesComplete) return;
 
         if (reroll) brief.Draft++;
+
+        // Rules that decide the length or the finish decide them here, so a legal match is written.
+        if (stipulation == Stipulation.IronMan && brief.Length < MatchScale.BigMatch) brief.Length = MatchScale.BigMatch;
+        if (stipulation is Stipulation.IQuit or Stipulation.Submission) brief.Finish = FinishKind.Submission;
 
         written        = BriefDirector.Write(brief, BriefSides);
         beats          = written.Beats.Select(b => b.Clone()).ToList();
@@ -2067,8 +2147,8 @@
                 : new("Belt", "nothing on the line", false, TitleStep);
 
         yield return (feud ?? existingFeud) is { } f && f.Intensity > FeudIntensity.None
-            ? new("Feud", $"{f.Intensity.ToString().ToLowerInvariant()} · {f.Heat:F0} heat", true, FeudStep)
-            : new("Feud", step > FeudStep ? "nothing personal" : "not decided yet", step > FeudStep, FeudStep);
+            ? new("Rivalry", $"level {f.Level} · {Rivalries.FreshnessWord(f.Freshness).ToLowerInvariant()}", true, FeudStep)
+            : new("Rivalry", step > FeudStep ? "nothing personal" : "not decided yet", step > FeudStep, FeudStep);
 
         if (step >= BriefStep)
         {
@@ -2199,7 +2279,8 @@
             // a Back-and-change to another whose feud was already settled — the toggle is
             // hidden in that state, so Finish() produced "has already been blown off" with
             // no control on screen to clear it.
-            isBlowOff    = false;
+            isBlowOff    = handshake = loserLeaves = false;
+            declaredTheme = existingFeud?.Theme ?? RivalryTheme.Grudge;
             feudChoice = existingFeud is not null && existingFeud.Intensity > FeudIntensity.None
                 ? FeudChoice.UseExisting
                 : FeudChoice.None;
@@ -2300,8 +2381,13 @@
             case FeudChoice.Declare:
                 // Declared feuds go into the book so later segments build on them.
                 var declared = State.FeudBook.GetOrCreate(MembersA.ToList(), MembersB.ToList());
-                declared.SetMinimumIntensity(declaredIntensity);
-                foreach (var tag in declaredTags) declared.AddTag(tag);
+                declared.SetMinimumIntensity(DeclaredStage);
+                if (!State.InCareer)
+                {
+                    foreach (var tag in declaredTags) declared.AddTag(tag);
+                    if (declaredTheme == RivalryTheme.Betrayal) declared.AddTag(FeudHistoryTag.Betrayal);
+                }
+                declared.ChooseTheme(declaredTheme);
                 feud = declared;
                 break;
 
@@ -2567,6 +2653,8 @@
             Brief        = brief.Clone(),
             Stipulation  = stipulation,
             IsBlowOff    = isBlowOff && feudChoice != FeudChoice.None,
+            Handshake    = handshake && isBlowOff && feudChoice != FeudChoice.None,
+            LoserLeaves  = loserLeaves && isBlowOff && feudChoice != FeudChoice.None && !IsMultiMan,
             // Every live story among the people in the ring, not only the billed one. In a
             // three-way the rivalry that decides the finish is often between two people who
             // are both about to lose to the third, and the spite-break beats read it from

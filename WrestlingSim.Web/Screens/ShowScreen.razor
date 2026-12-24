@@ -138,14 +138,13 @@ else
     @if (State.ActiveFeudCount > 0)
     {
         <div class="panel">
-            <div class="panel__title">Live feuds</div>
+            <div class="panel__title">Rivalries</div>
             @foreach (var feud in State.FeudBook.All.Take(4))
             {
                 <div class="row small" style="padding:4px 0">
                     <strong>@feud.WrestlerA.RingName vs @feud.WrestlerB.RingName</strong>
-                    <span class="badge @FeudUpdates.IntensityBadge(feud.Intensity)">@feud.Intensity</span>
                     <span class="spacer"></span>
-                    <span class="muted tabnum">@feud.Heat.ToString("F0") heat</span>
+                    <span class="tabnum">Level @feud.Level</span>
                 </div>
             }
         </div>

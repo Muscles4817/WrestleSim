@@ -1,0 +1,120 @@
+@* One rivalry: how big, how fresh, who is on top, what fans want, and what to do about it.
+   Compact leaves off the theme and the guide to it, for the overview. *@
+@inherits StateComponent
+
+@{
+    var today = State.Career?.CurrentDate;
+    var familiarity = Feud.Familiarity(today);
+}
+<section class="feudcard">
+    <div class="feudcard__top">
+        <span class="feudcard__names">@string.Join(" vs ", Feud.CampNames)</span>
+        <span class="badge badge--cyan">@Rivalries.Name(Feud.Theme)</span>
+    </div>
+
+    <RivalryLevel Level="Feud.Level" Progress="Feud.LevelProgress" />
+
+    <Meter Label="Freshness" Value="@Feud.Freshness" Max="100" ValueText="@Rivalries.FreshnessWord(Feud.Freshness)"
+           Variant="@(Feud.Freshness < 20 ? "heel" : Feud.Freshness < 45 ? "gold" : "face")" />
+
+    <p class="rcard__advice">@Rivalries.Advice(Feud, today)</p>
+
+    <div class="feudcard__facts">
+        <div><span>Upper hand</span><span>@UpperHand</span></div>
+        <div><span>Chemistry</span><span>@if (Feud.ChemistryKnown) { <SkillStars Value="Feud.Chemistry" Compact="true" /> } else { <text>Not known yet</text> }</span></div>
+        <div><span>Matches</span><span>@Feud.MatchCount@(Feud.BestStars > 0 ? $", best {Shown.Stars(Feud.BestStars)}" : "")</span></div>
+        <div><span>A rematch would draw</span><span class="@(familiarity < 0.8 ? "grade--poor" : "")">@Shown.Percent(familiarity) of the first</span></div>
+    </div>
+
+    @if (!Compact)
+    {
+        @if (Rivalries.Blocking(Feud) is { } blocked && blocked != Rivalries.Advice(Feud, today))
+        {
+            <div class="small">@blocked</div>
+        }
+
+        <div class="field">
+            <span class="field__label">What it is about</span>
+            <div class="chips">
+                @foreach (var theme in Enum.GetValues<RivalryTheme>().Where(t => t != RivalryTheme.Betrayal || Feud.HasTag(FeudHistoryTag.Betrayal)))
+                {
+                    <button class="chip @(Feud.Theme == theme ? "is-active" : "")" aria-pressed="@(Feud.Theme == theme ? "true" : "false")"
+                            @onclick="() => Choose(theme)">@Rivalries.Name(theme)</button>
+                }
+            </div>
+            <div class="small muted mt">
+                <strong>Feeds it:</strong> @Names(Rivalries.Feeds(Feud.Theme)).
+                <strong>Cheapens it:</strong> @Names(Rivalries.Cheapens(Feud.Theme)).
+                @if (Feud.Level > 2) { <text>Changing it now costs some freshness.</text> }
+            </div>
+        </div>
+
+        @if (Feud.Moments.Count > 0)
+        {
+            <div>
+                <div class="field__label">Moments</div>
+                <ul class="rmoments">
+                    @foreach (var m in Feud.Moments)
+                    {
+                        <li class="@(m.Major ? "is-major" : "")">@m.Text@(m.Major ? " (major)" : "")</li>
+                    }
+                </ul>
+            </div>
+        }
+    }
+
+    <div class="feudcard__foot">
+        @if (State.Career?.NextShow is { } next)
+        {
+            <button class="btn btn--sm btn--primary" @onclick="() => State.OpenShow(next)">Book it on @next.Name</button>
+        }
+        else if (!State.InCareer)
+        {
+            <button class="btn btn--sm btn--primary" @onclick="() => State.Go(Screen.Match)">Book a match</button>
+        }
+        @if (!Compact)
+        {
+            @if (dropping)
+            {
+                <span class="small">@DropCost</span>
+                <button class="btn btn--sm" @onclick="Drop">Yes, drop it</button>
+                <button class="btn btn--sm btn--ghost" @onclick="() => dropping = false">Keep it</button>
+            }
+            else
+            {
+                <button class="btn btn--sm btn--ghost" @onclick="() => dropping = true">Drop it</button>
+            }
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Feud Feud { get; set; } = default!;
+    [Parameter] public bool Compact { get; set; }
+
+    /// <summary>Raised when it is dropped, so the page can take it off the list.</summary>
+    [Parameter] public EventCallback OnDropped { get; set; }
+
+    private bool dropping;
+
+    private string UpperHand => Feud.IsMultiParty ? "No one yet"
+        : Feud.UpperHand == 0 ? "Level"
+        : $"{Feud.CampNames.ElementAt(Feud.UpperHand > 0 ? 0 : 1)}{(Math.Abs(Feud.UpperHand) >= 4 ? ", by too much" : Math.Abs(Feud.UpperHand) >= 2 ? ", clearly" : ", just")}";
+
+    private string DropCost => Rivalries.LetGoDistrust(Feud) > 0.01
+        ? "It ends with no payoff, and fans who were following it will trust your next story less."
+        : "It ends with no payoff. Nobody will mind.";
+
+    private static string Names(IEnumerable<RivalryBeat> kinds) =>
+        string.Join(", ", kinds.Select(k => Rivalries.Name(k)).Select(n => char.ToLowerInvariant(n[0]) + n[1..]));
+
+    private void Choose(RivalryTheme theme) { Feud.ChooseTheme(theme); State.Notify(); }
+
+    private async Task Drop()
+    {
+        dropping = false;
+        Feud.LetGo(State.Career?.CurrentDate);
+        await OnDropped.InvokeAsync();
+        State.Notify();
+    }
+}

@@ -74,6 +74,9 @@ namespace WrestlingSim.Persistence
         public Dictionary<string, Models.World.PromoNote>? PromoNotes { get; set; }
         public List<ShowDefinitionDto> ShowDefinitions { get; set; } = new();
         public List<FeudDto> Feuds { get; set; } = new();
+
+        /// <summary>Which pairs click in this game. See FeudBook.Salt.</summary>
+        public string? FeudSalt { get; set; }
         public List<ShowDto> Shows { get; set; } = new();
         public List<TitleDto> Titles { get; set; } = new();
 
@@ -217,6 +220,8 @@ namespace WrestlingSim.Persistence
         public Models.World.BookingDirection? Direction { get; set; }
         public double[]? QuietBest { get; set; }
         public List<string>? QuietHeadliners { get; set; }
+        /// <summary>When it last ran each gimmick match. Absent reads as never.</summary>
+        public List<StipulationUseDto>? Stipulations { get; set; }
         public double? Competence { get; set; }
     }
 
@@ -515,6 +520,9 @@ namespace WrestlingSim.Persistence
         /// <summary>Out on the road until this date, or absent for somebody at home.</summary>
         public string? TouringUntil { get; set; }
 
+        /// <summary>Gone after a loser-leaves match until this date, or absent.</summary>
+        public string? AwayUntil { get; set; }
+
         /// <summary>
         /// The two ring-condition meters. Absent from saves written before they existed,
         /// which read back as a fresh, sharp roster — the state a new career starts in, so
@@ -605,6 +613,51 @@ namespace WrestlingSim.Persistence
         public double Distrust { get; set; }
 
         public List<FeudHistoryTag> History { get; set; } = new();
+
+        /// <summary>The ten-level rivalry. Null in saves from before it (docs/rivalries.md).</summary>
+        public RivalryDto? Rivalry { get; set; }
+    }
+
+    public class RivalryDto
+    {
+        public double Freshness { get; set; } = 100;
+        public RivalryTheme? Theme { get; set; }
+        public int UpperHand { get; set; }
+        public FanDemand Wants { get; set; }
+        public string? WantedSince { get; set; }
+        public FanDemand LastDelivered { get; set; }
+        public int Peak { get; set; }
+        public string? Started { get; set; }
+        public double BestStars { get; set; }
+        public int Matches { get; set; }
+        public int Angles { get; set; }
+        public string? WornTo { get; set; }
+        public List<RivalryBeat> Recent { get; set; } = new();
+        public List<MomentDto> Moments { get; set; } = new();
+        public List<RivalryRecordDto> Past { get; set; } = new();
+    }
+
+    public class MomentDto
+    {
+        public string? Date { get; set; }
+        public string Text { get; set; } = "";
+        public bool Major { get; set; }
+    }
+
+    public class RivalryRecordDto
+    {
+        public List<string> Names { get; set; } = new();
+        public RivalryTheme Theme { get; set; }
+        public int Peak { get; set; }
+        public string? Started { get; set; }
+        public string? Ended { get; set; }
+        public RivalryEnding Ending { get; set; }
+        public string? Winner { get; set; }
+        public string? Show { get; set; }
+        public double? FinalStars { get; set; }
+        public double BestStars { get; set; }
+        public int Matches { get; set; }
+        public List<MomentDto> Moments { get; set; } = new();
     }
 
     public class ShowDto
@@ -763,6 +816,8 @@ namespace WrestlingSim.Persistence
         /// read as false — correct, since no save written before A3 could have declared one.
         /// </summary>
         public bool IsBlowOff { get; set; }
+        public bool Handshake { get; set; }
+        public bool LoserLeaves { get; set; }
 
         // ── Segment ──────────────────────────────────────────────────────────
         public string? SegmentName { get; set; }

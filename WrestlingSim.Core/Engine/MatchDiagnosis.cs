@@ -108,7 +108,7 @@ namespace WrestlingSim.Engine
 
             if (plan.Feud is { } feud && feud.Intensity <= FeudIntensity.Cold)
                 causes.Add(new(CauseDirection.Hurt,
-                    $"The feud is {feud.Intensity.ToString().ToLowerInvariant()}, so there was little " +
+                    $"The rivalry is {(feud.Level == 0 ? "not at level 1 yet" : $"only at level {feud.Level}")}, so there was little " +
                     "for the escalation to be about."));
             else if (plan.Feud is null)
                 // Deliberately says nothing about near falls: this fires whether or not the
@@ -200,7 +200,7 @@ namespace WrestlingSim.Engine
                             "another is paid for twice.");
 
             if (plan.Feud is null || plan.Feud.Intensity <= FeudIntensity.Cold)
-                lessons.Add("Build the feud with segments before running this pairing again. The booking " +
+                lessons.Add("Build the rivalry with promos and attacks before running this pairing again. The booking " +
                             "was sound; there was nothing behind it.");
 
             if (result.Familiarity < 0.95)

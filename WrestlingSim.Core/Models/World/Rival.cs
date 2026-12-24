@@ -66,6 +66,9 @@ namespace WrestlingSim.Models.World
         /// <summary>How it sees the future, if not its founder motive's default.</summary>
         public Disposition? Disposition { get; set; }
 
+        /// <summary>When it last ran each gimmick match, so its booker keeps them rare.</summary>
+        public Engine.StipulationBook Stipulations { get; } = new();
+
         /// <summary>The owner's chosen wrestlers, by id. Empty unless somebody chose some.</summary>
         public List<string> Favourites { get; set; } = new();
 

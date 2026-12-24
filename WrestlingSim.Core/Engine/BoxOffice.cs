@@ -187,7 +187,7 @@ namespace WrestlingSim.Engine
             double stakes = 1.0 + (plan.TitleAtStake?.Prestige ?? 0) / 100.0 * 0.35;
             if (plan.Stipulation != Stipulation.None) stakes *= 1.10;
 
-            return stars * BuildOf(feud) * (freshness?.Invoke(m) ?? feud?.Familiarity(on) ?? 1.0) * stakes;
+            return stars * BuildOf(feud, plan.IsBlowOff) * (freshness?.Invoke(m) ?? feud?.Familiarity(on) ?? 1.0) * stakes;
         }
 
         private static ItemDraw MatchDraw(BookedMatch m, FeudBook? feuds, DateOnly? on,
@@ -212,7 +212,7 @@ namespace WrestlingSim.Engine
                 Headliners = tops.Select(w => w.RingName).ToList(),
                 StarPower  = StarPower(tops, response),
                 Acts       = ActsOf(tops, response),
-                Build      = BuildOf(feud),
+                Build      = BuildOf(feud, plan.IsBlowOff),
                 // The match-up's freshness is the feud's, unless the caller knows better — a
                 // forecast of shows that have not happened yet carries its own count of them.
                 Freshness  = freshness?.Invoke(m) ?? feud?.Familiarity(on) ?? 1.0,
@@ -310,11 +310,15 @@ namespace WrestlingSim.Engine
         /// The build: up to half again for a feud at Nuclear heat, discounted by how much the
         /// crowd has learned to distrust the booker's endings.
         /// </summary>
-        private static double BuildOf(Models.MatchPlan.Feud? feud) =>
+        private static double BuildOf(Models.MatchPlan.Feud? feud, bool final = false) =>
             feud is null
                 ? 1.0
                 : 1.0 + 0.5 * Math.Min(feud.Heat, Models.MatchPlan.Feud.NuclearThreshold)
-                          / Models.MatchPlan.Feud.NuclearThreshold * feud.Credibility;
+                          / Models.MatchPlan.Feud.NuclearThreshold * feud.Credibility
+                  // Levels 8 to 10 are rare, and people who never tune in tune in for them.
+                  + Math.Max(0, feud.Level - 7) * 0.08 * feud.Credibility
+                  // An advertised ending is worth more the bigger the story it ends.
+                  + (final ? Math.Max(0, feud.Level - 4) * 0.04 * feud.Credibility : 0);
 
         // ── 2. The night ─────────────────────────────────────────────────────
 

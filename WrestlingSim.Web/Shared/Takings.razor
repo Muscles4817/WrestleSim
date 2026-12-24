@@ -214,7 +214,7 @@
         var parts = new List<string>();
         if (d.Headliners.Count > 0) parts.Add($"star power {d.StarPower * 100:F0}");
         if (d.Acts < 0.98) parts.Add($"the act has gone stale {Shown.Factor(d.Acts)}");
-        if (d.Build > 1.005) parts.Add($"the feud {Shown.Factor(d.Build)}");
+        if (d.Build > 1.005) parts.Add($"the rivalry {Shown.Factor(d.Build)}");
         if (d.Freshness < 0.995) parts.Add($"seen before {Shown.Factor(d.Freshness)}");
         else if (d.Freshness > 1.005) parts.Add($"the blow-off {Shown.Factor(d.Freshness)}");
         if (d.Stakes > 1.005) parts.Add($"stakes {Shown.Factor(d.Stakes)}");

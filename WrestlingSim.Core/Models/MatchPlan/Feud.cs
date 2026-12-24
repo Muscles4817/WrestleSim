@@ -2,7 +2,7 @@ using WrestlingSim.Enums;
 
 namespace WrestlingSim.Models.MatchPlan
 {
-    public class Feud
+    public partial class Feud
     {
         /// <summary>
         /// The camps in the feud. A singles rivalry is two camps of one; a team rivalry is
@@ -112,7 +112,7 @@ namespace WrestlingSim.Models.MatchPlan
         public const double HotThreshold      = 30;
         public const double NuclearThreshold  = 50;
 
-        public double IntensityMultiplier => Intensity switch
+        public double IntensityMultiplier => WithinStage(0.07, 0.10, 0.04) + (Intensity switch
         {
             FeudIntensity.None     => 1.00,
             FeudIntensity.Cold     => 1.05,
@@ -120,7 +120,20 @@ namespace WrestlingSim.Models.MatchPlan
             FeudIntensity.Hot      => 1.30,
             FeudIntensity.Nuclear  => 1.50,
             _                      => 1.00
-        };
+        });
+
+        /// <summary>
+        /// What a level is worth beyond the first level of its stage: level 4 over 3, 6 over 5,
+        /// and each of 8, 9 and 10 over the one before.
+        /// </summary>
+        private double WithinStage(double building, double hot, double eachAboveSeven) =>
+            IntensityFor(Heat) != Intensity ? 0 : Level switch
+            {
+                4   => building,
+                6   => hot,
+                > 7 => (Level - 7) * eachAboveSeven,
+                _   => 0
+            };
 
         // Crowd energy bonus at match start from feud heat
         /// <summary>
@@ -129,14 +142,14 @@ namespace WrestlingSim.Models.MatchPlan
         /// </summary>
         public double StartingEnergyBonus => RawStartingEnergyBonus * Credibility;
 
-        private double RawStartingEnergyBonus => Intensity switch
+        private double RawStartingEnergyBonus => WithinStage(2.5, 3, 2) + (Intensity switch
         {
             FeudIntensity.Cold     => 3,
             FeudIntensity.Building => 7,
             FeudIntensity.Hot      => 12,
             FeudIntensity.Nuclear  => 18,
             _                      => 0
-        };
+        });
 
         public bool HasTag(FeudHistoryTag tag) => History.Contains(tag);
 
@@ -241,6 +254,18 @@ namespace WrestlingSim.Models.MatchPlan
         {
             if (amount <= 0) return false;
 
+            ReopenIfSettled(LastAdvanced);
+
+            var before = Intensity;
+            Heat += amount;
+            Intensity = IntensityFor(Heat);
+            PeakLevel = Math.Max(PeakLevel, Level);
+            return Intensity > before;
+        }
+
+        /// <summary>Starts a new run on a story that had ended.</summary>
+        private void ReopenIfSettled(DateOnly? today)
+        {
             // New heat on a settled feud starts a new chapter. Without this a blow-off was
             // permanent in the wrong sense: `GetOrCreate` returns the same object for a
             // pairing forever, so two people who ever finished a programme could never
@@ -264,15 +289,13 @@ namespace WrestlingSim.Models.MatchPlan
                 // doc 20 §6.2's scarcity argument — a stipulation used again immediately
                 // means nothing. Reviving the same rivalry two years later is one of the
                 // oldest and best things in wrestling and should cost nothing at all.
-                if (ConcludedOn is { } settled && LastAdvanced is { } now
+                if (ConcludedOn is { } settled && today is { } now
                     && now.DayNumber - settled.DayNumber < RespectTheEndingDays)
-                    Distrust = Math.Clamp(Distrust + ReopenedTooSoonDistrust, 0, 1);
+                {
+                    Distrust  = Math.Clamp(Distrust + ReopenedTooSoonDistrust, 0, 1);
+                    Freshness = 60;
+                }
             }
-
-            var before = Intensity;
-            Heat += amount;
-            Intensity = IntensityFor(Heat);
-            return Intensity > before;
         }
 
         /// <summary>
@@ -319,6 +342,7 @@ namespace WrestlingSim.Models.MatchPlan
         /// </summary>
         public void Conclude()
         {
+            Archive(RivalryEnding.SplitUp, LastAdvanced);
             Heat = 0;
             Intensity = FeudIntensity.None;
 
@@ -380,6 +404,7 @@ namespace WrestlingSim.Models.MatchPlan
         {
             if (Concluded || Heat <= 0) return;
             if (LastAdvanced is not { } last) return;
+            WearTo(today);
 
             var from = DecayedTo ?? last.AddDays(HeatGraceDays);
             if (today <= from) return;
@@ -395,6 +420,9 @@ namespace WrestlingSim.Models.MatchPlan
             // programme that quietly died should not have its next chapter start one match
             // away from the patience limit.
             if (Intensity < FeudIntensity.Hot) MatchesSinceHot = 0;
+
+            // Nobody is telling it any more. What it was goes in the record book.
+            if (Level == 0 && PeakLevel > 0) Archive(RivalryEnding.Faded, last);
         }
 
         // ── The blow-off ─────────────────────────────────────────────────────
@@ -445,7 +473,8 @@ namespace WrestlingSim.Models.MatchPlan
         /// the escalation. A blow-off declared on a feud nobody has been following is the
         /// unearned resolution §9 warns about, and is worth less than not declaring one.
         /// </summary>
-        public double BlowOffPayoff => PayoffFor(Intensity);
+        public double BlowOffPayoff =>
+            IntensityFor(Heat) == Intensity ? PayoffFor(Level, Freshness) : PayoffFor(Intensity);
 
         /// <summary>
         /// The same curve as a plain function, so the booking screens can price a blow-off
@@ -489,8 +518,11 @@ namespace WrestlingSim.Models.MatchPlan
         /// <summary>
         /// Pays the feud off and ends it. The debt is settled — doc 20 §3.1.
         /// </summary>
-        public void BlowOff(DateOnly? date)
+        public RivalryRecord? BlowOff(DateOnly? date, RivalryEnding ending = RivalryEnding.CleanWin,
+            Wrestler? winner = null, string? show = null, double? stars = null)
         {
+            var record = Archive(ending, date, winner, show, stars);
+
             Concluded   = true;
             ConcludedOn = date;
             Heat        = 0;
@@ -502,6 +534,7 @@ namespace WrestlingSim.Models.MatchPlan
             // when nothing else has happened since.
             if (date is { } d) LastAdvanced = d;
             Distrust    = Math.Max(0, Distrust - 0.35);  // resolving earns some belief back
+            return record;
         }
 
         /// <summary>
@@ -563,6 +596,7 @@ namespace WrestlingSim.Models.MatchPlan
             double required = HeatFor(intensity);
             if (Heat < required) Heat = required;
             if (Intensity < intensity) Intensity = intensity;
+            PeakLevel = Math.Max(PeakLevel, Level);
         }
 
         public static FeudIntensity IntensityFor(double heat) => heat switch
