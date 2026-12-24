@@ -35,7 +35,10 @@ namespace WrestlingSim.Engine
         // ── What it is about ─────────────────────────────────────────────────
 
         /// <summary>The theme nobody chose, read from what has happened and who they are.</summary>
-        public static RivalryTheme ReadTheme(Feud feud)
+        public static RivalryTheme ReadTheme(Feud feud) => ReadTheme(feud, w => w.Gimmick?.NaturalAlignment);
+
+        /// <summary>The same, with the alignments somebody had before they turned.</summary>
+        internal static RivalryTheme ReadTheme(Feud feud, Func<Wrestler, Alignment?> stands)
         {
             if (feud.HasTag(FeudHistoryTag.Betrayal)) return RivalryTheme.Betrayal;
             if (feud.HasTag(FeudHistoryTag.FactionConflict) || feud.HasTag(FeudHistoryTag.ManagerConflict))
@@ -45,7 +48,7 @@ namespace WrestlingSim.Engine
 
             bool personal = feud.HasTag(FeudHistoryTag.PersonalInsult) || feud.HasTag(FeudHistoryTag.InjuryAngle)
                             || feud.HasTag(FeudHistoryTag.FamilyInvolved) || feud.Recent.Contains(RivalryBeat.Attack);
-            bool anyHeel = feud.Participants.Any(w => w.Gimmick?.NaturalAlignment == Alignment.Heel);
+            bool anyHeel = feud.Participants.Any(w => stands(w) == Alignment.Heel);
             return personal || anyHeel ? RivalryTheme.Grudge : RivalryTheme.Respect;
         }
 

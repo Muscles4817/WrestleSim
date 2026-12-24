@@ -1,4 +1,4 @@
-﻿using WrestlingSim.Enums;
+using WrestlingSim.Enums;
 using WrestlingSim.Models;
 using WrestlingSim.Models.Segment;
 using WrestlingSim.Models.World;
@@ -682,6 +682,16 @@ namespace WrestlingSim.Engine
                 if (change.IsMeaningful) showResult.StatusChanges.Add(change);
             }
 
+            // ── Teases ───────────────────────────────────────────────────────
+            // Something the other alignment would do (plan Part 5): a babyface who needed
+            // somebody else to win it, or a heel who turned away help.
+            if (match.Plan.Brief?.Finish == FinishKind.Interference)
+                foreach (var w in winners.Where(w => w.Gimmick?.NaturalAlignment == Alignment.Face))
+                    itemResult.Notes.Add(Turns.Tease(w, Alignment.Heel, showDate));
+            foreach (var beat in engineResult.BeatResults.Where(b => b.BeatType == BeatType.AlliesRejected))
+                if (beat.Worker is { } refuser && refuser.Gimmick?.NaturalAlignment == Alignment.Heel)
+                    itemResult.Notes.Add(Turns.Tease(refuser, Alignment.Face, showDate));
+
             // ── Championships ────────────────────────────────────────────────
             int titlesBefore = showResult.TitleUpdates.Count;
             ResolveTitles(match, engineResult, weight, itemResult, showResult, showDate, showName);
@@ -851,6 +861,24 @@ namespace WrestlingSim.Engine
             itemResult.SegmentResult = segResult;
 
             foreach (var line in segResult.PromoLines) itemResult.Notes.Add(line);
+
+            // A turn (docs/gimmick-plan.md Part 5): the alignment the player books, priced on the
+            // crowd, the moment, the build and how often. A big one makes the segment.
+            if (segment.Turn is { } turn && turn.Who.Gimmick?.NaturalAlignment != turn.To)
+            {
+                var from = turn.Who.Gimmick?.NaturalAlignment ?? Alignment.Tweener;
+                var (change, line, payoff) = Turns.Execute(turn.Who, turn.To, showType ?? ShowType.Television, showDate);
+                HeatEconomy.Apply(change);
+                showResult.StatusChanges.Add(change);
+                showResult.Turns.Add(line);
+                itemResult.Notes.Add(line);
+                // A betrayal already tells its own rivalry what happened, below.
+                itemResult.Notes.AddRange(_feudBook.Turned(turn.Who, from, payoff, showDate,
+                    told: Rivalries.KindOf(segment) == RivalryBeat.Betrayal ? segment.Participants : null));
+                segResult.AudienceImpact = Math.Min(10, segResult.AudienceImpact * (1 + 0.4 * payoff));
+            }
+            if (segment.Tease is { } tease)
+                itemResult.Notes.Add(Turns.Tease(tease.Who, tease.To, showDate));
 
             if (segResult.Botched) itemResult.Notes.Add("Botched.");
             if (segResult.Injured != null) itemResult.Notes.Add($"{segResult.Injured.RingName} injured.");

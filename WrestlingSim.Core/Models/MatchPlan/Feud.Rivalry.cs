@@ -260,6 +260,28 @@ namespace WrestlingSim.Models.MatchPlan
                 said.Add($"It is {Rivalries.About(Theme)} now.");
         }
 
+        /// <summary>
+        /// One of them turned. It is new life for the rivalry, and it can change what it is about:
+        /// nobody respects a heel turn, but a grudge fans have invested in stays a grudge when
+        /// the villain turns face.
+        /// </summary>
+        internal IReadOnlyList<string> AfterTurn(Wrestler who, Alignment from, double payoff, DateOnly on)
+        {
+            WearTo(on);
+            var before = ChosenTheme ?? Rivalries.ReadTheme(this, w => w == who ? from : w.Gimmick?.NaturalAlignment);
+            var to = who.Gimmick?.NaturalAlignment ?? Alignment.Tweener;
+
+            if (to == Alignment.Heel && ChosenTheme == RivalryTheme.Respect) ChosenTheme = null;
+            if (to != Alignment.Heel && before == RivalryTheme.Grudge && Level >= Rivalries.DemandLevel) ChosenTheme = before;
+
+            Freshen(Math.Min(15, 12 * payoff));
+            string text = $"{who.RingName} turned {Turns.Label(to)}";
+            if (Moments.All(m => m.Text != text)) Moments.Add(new RivalryMoment(on, text, Major: payoff >= Turns.RealMoment));
+
+            return Theme == before || Level < 2 ? []
+                : [$"{string.Join(" vs ", CampNames)} is {Rivalries.About(Theme)} now."];
+        }
+
         private string Turned(Wrestler? by) => by is not null && CampOf(by) is { } camp && !IsMultiParty
             ? $"{by.RingName} turned on {SideOf(1 - camp)}" : "A betrayal";
 
