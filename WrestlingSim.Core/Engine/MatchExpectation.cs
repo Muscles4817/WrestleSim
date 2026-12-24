@@ -102,6 +102,11 @@ namespace WrestlingSim.Engine
         /// </summary>
         private static Expectation? FromFeud(Feud? feud) => feud?.Intensity switch
         {
+            // Two people who respect each other are not promising a fight, however big it gets.
+            >= FeudIntensity.Building when feud.Theme == RivalryTheme.Respect =>
+                new(MatchStory.EvenContest, feud.Intensity >= FeudIntensity.Hot ? 0.75 : 0.45,
+                    "They respect each other. The crowd wants to find out who is better."),
+
             FeudIntensity.Nuclear =>
                 new(MatchStory.Grudge, 0.95, "This has gone as far as it can go. They want a fight."),
 

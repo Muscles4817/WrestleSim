@@ -171,7 +171,7 @@ namespace WrestlingSim.Engine
 
                 if (feud.Intensity > FeudIntensity.None)
                     return new Suggestion(w, SuggestionBand.Story,
-                        $"{position} · {feud.Intensity.ToString().ToLowerInvariant()} feud with {other}" +
+                        $"{position} · {(feud.Level > 0 ? $"level {feud.Level} rivalry" : "rivalry")} with {other}" +
                         (feud.MatchCount > 0
                             ? $", {feud.MatchCount} match{(feud.MatchCount == 1 ? "" : "es")} in"
                             : ""), null);

@@ -1,0 +1,115 @@
+@* The rest of what a match on a card can be: whose rivalry it belongs to, whether it ends it,
+   the rules and the belt. The four choices above it are about the match; these are about why
+   anybody cares. *@
+@inherits StateComponent
+
+@if (Story is { Level: > 0 } feud)
+{
+    <div class="quickbook__row">
+        <span class="quickbook__key">Their rivalry</span>
+        <div>
+            <RivalryLevel Level="feud.Level" Progress="feud.LevelProgress" Small="true" />
+            <div class="small muted">@Rivalries.Name(feud.Theme), @Rivalries.FreshnessWord(feud.Freshness).ToLowerInvariant().</div>
+            @foreach (var line in Rivalries.Outlook(feud, Step))
+            {
+                <div class="small @(line.Good == true ? "grade--great" : line.Good == false ? "grade--poor" : "")">@line.Text</div>
+            }
+        </div>
+    </div>
+    <div class="quickbook__row">
+        <span class="quickbook__key">Does it end here</span>
+        <div>
+            <div class="chips">
+                <button class="chip @(Plan.IsBlowOff ? "" : "is-active")" @onclick="() => End(false, false)">It goes on</button>
+                <button class="chip @(Plan.IsBlowOff && !Plan.Handshake ? "is-active" : "")" @onclick="() => End(true, false)">Final match</button>
+                <button class="chip @(Plan.IsBlowOff && Plan.Handshake ? "is-active" : "")" @onclick="() => End(true, true)">Final match, then a handshake</button>
+            </div>
+            @if (Plan.IsBlowOff)
+            {
+                <div class="small mt @(Settles ? "" : "grade--poor")">@EndingNote(feud)</div>
+            }
+        </div>
+    </div>
+}
+
+<div class="quickbook__row">
+    <span class="quickbook__key">The rules</span>
+    <div>
+        <div class="chips">
+            @foreach (var s in Enum.GetValues<Stipulation>())
+            {
+                <button class="chip @(Plan.Stipulation == s ? "is-active" : "")" @onclick="() => SetRules(s)">@(s == Stipulation.None ? "Normal" : StipulationRules.Label(s))</button>
+            }
+        </div>
+        @if (Plan.Stipulation != Stipulation.None && StipulationRules.Escalation(Plan.Stipulation, Story?.Intensity ?? FeudIntensity.None) < 0)
+        {
+            <div class="small mt grade--poor">Fans expect a rivalry of level @StipulationRules.DemandsLevel(Plan.Stipulation) or more before one of these. It will hurt the match.</div>
+        }
+    </div>
+</div>
+
+@if (Belts.Count > 0)
+{
+    <div class="quickbook__row">
+        <span class="quickbook__key">The title</span>
+        <div class="chips">
+            <button class="chip @(Plan.TitleAtStake is null ? "is-active" : "")" @onclick="() => SetTitle(null)">Not on the line</button>
+            @foreach (var t in Belts)
+            {
+                <button class="chip @(Plan.TitleAtStake == t ? "is-active" : "")" @onclick="() => SetTitle(t)">@t.Name</button>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public BookedMatch Match { get; set; } = default!;
+    [Parameter] public ShowType? Show { get; set; }
+
+    /// <summary>Raised after a change, so the page can rewrite the beats and save.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private MatchPlanModel Plan => Match.Plan;
+    private MatchBrief Brief => Plan.Brief ??= new MatchBrief();
+    private Feud? Story => State.FeudBook.Find(Plan.SideA.Members, Plan.SideB.Members);
+
+    private List<Title> Belts => State.Career is null ? [] : State.Career.Titles.Active
+        .Where(t => Plan.Sides.All(s => s.Members.Count == t.SideSize))
+        .Where(t => t.IsVacant || t.Champions.All(Plan.AllParticipants.Contains))
+        .OrderByDescending(t => t.Prestige).ToList();
+
+    private BeatType Finish => BriefDirector.Write(Brief, Plan.Sides).Beats.Last(b => b.IsFinish).Type;
+    private bool Settles => StipulationRules.SettlesAFeud(Plan.Stipulation, Finish);
+
+    private RivalryStep Step => new(Rivalries.KindOf(Plan), 0)
+    {
+        CameOutAhead = Plan.Sides.ElementAtOrDefault(Brief.WinningSide)?.Members.FirstOrDefault(),
+        Settled = Settles, Final = Plan.IsBlowOff
+    };
+
+    private string EndingNote(Feud feud) =>
+        !Settles ? "That finish settles nothing. Fans were promised an ending and will not forgive it."
+        : feud.Level < 3 ? "There is not enough here to end yet. It will make the match worse."
+        : Plan.Handshake && feud.Theme != RivalryTheme.Respect ? "A handshake is worth less here than a clean win, because this is not about respect."
+        : feud.Level >= 5 && Show != ShowType.PremiumEvent
+            ? $"A huge match tonight, but only {Shown.Percent(Rivalries.StageFor(Show))} of the lasting reward a premium event would give them."
+        : "It goes in the record book, and both of them come out of it bigger.";
+
+    private async Task End(bool final, bool handshake)
+    {
+        Plan.IsBlowOff = final;
+        Plan.Handshake = handshake;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task SetRules(Stipulation rules)
+    {
+        Plan.Stipulation = rules;
+        // An I Quit match has one way to end, and none of them ends in a count-out.
+        if (!StipulationRules.Allows(rules, Finish))
+            Brief.Finish = rules == Stipulation.IQuit ? FinishKind.Submission : FinishKind.Clean;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task SetTitle(Title? title) { Plan.TitleAtStake = title; await OnChanged.InvokeAsync(); }
+}

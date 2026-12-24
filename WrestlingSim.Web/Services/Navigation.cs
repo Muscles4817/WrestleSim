@@ -86,7 +86,7 @@ public static class Navigation
             NavGroup.Stories =>
             [
                 Tab("Overview", Screen.Stories),
-                Tab("Feuds", Screen.Feuds, state.ActiveFeudCount),
+                Tab("Rivalries", Screen.Feuds, state.ActiveFeudCount),
                 Tab("Titles", Screen.Titles, career.Titles.Active.Count),
             ],
             NavGroup.World =>
@@ -112,6 +112,6 @@ public static class Navigation
         (Screen.Show,       "Show",         "card"),
         (Screen.Rumble,     "Battle royal", "roster"),
         (Screen.Roster,     "Wrestlers",    "roster"),
-        (Screen.Feuds,      "Feuds",        "fire"),
+        (Screen.Feuds,      "Rivalries",    "fire"),
     ];
 }

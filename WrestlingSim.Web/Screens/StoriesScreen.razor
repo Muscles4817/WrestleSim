@@ -1,10 +1,8 @@
 @*
-    Stories: every live feud with what it needs next, the belts, the standing teams, and what
-    the crowd is tiring of. The detail screens for feuds and titles are the tabs beside this.
+    Stories: the biggest rivalries with what each needs next, the belts, the standing teams, and what
+    the crowd is tiring of. The detail screens for rivalries and titles are the tabs beside this.
 
-    The advice on each feud is read from the same numbers the engine uses (heat, how many
-    times the crowd has seen the match-up, when it last moved), so "ready to pay off" means the
-    rematch will sell, not that a rule says three matches make a feud.
+    The advice on each rivalry is Rivalries.Advice, the same sentence everywhere it is shown.
 *@
 @inherits StateComponent
 
@@ -19,13 +17,13 @@ else
 
     <div class="layout">
         <div class="layout__main">
-            <div class="panel__title" style="border: 0; margin: 0; padding: 0">Feuds</div>
+            <div class="panel__title" style="border: 0; margin: 0; padding: 0">Rivalries</div>
             @if (feuds.Count == 0)
             {
                 <div class="panel">
                     <div class="small muted">
-                        No live feuds. Book a segment on your next show: a betrayal or a beatdown
-                        generates the most heat, and the rivalry will show up here.
+                        No rivalries yet. Any match, promo or attack between two people on your next
+                        show can start one.
                     </div>
                     @if (career.NextShow is { } next)
                     {
@@ -33,32 +31,13 @@ else
                     }
                 </div>
             }
-            @foreach (var feud in feuds)
+            @foreach (var feud in feuds.Take(4))
             {
-                var met = feud.MeetingsRemembered(today);
-                var lastMoved = new[] { feud.LastMatchDate, feud.LastAdvanced }.Where(d => d is not null).Max();
-                int idle = lastMoved is { } d ? today.DayNumber - d.DayNumber : -1;
-                var verdict = Advice(feud, met, idle);
-                <div class="feudcard">
-                    <div class="feudcard__top">
-                        <span class="feudcard__names">@string.Join(" vs ", feud.CampNames)</span>
-                        <span class="badge @FeudUpdates.IntensityBadge(feud.Intensity)">@feud.Intensity</span>
-                    </div>
-                    <Meter Label="Heat" Value="@feud.Heat" Max="50" ValueText="@($"{feud.Heat:F0} / 50")"
-                           Variant="@(feud.Intensity >= FeudIntensity.Hot ? "heel" : "gold")" />
-                    <div class="feudcard__facts">
-                        <div><span>So far</span><span>@feud.MatchCount match@(feud.MatchCount == 1 ? "" : "es")@(feud.History.Count > 0 ? $", {feud.History.Count} moment{(feud.History.Count == 1 ? "" : "s")}" : "")</span></div>
-                        <div><span>The match-up</span><span class="@(met >= 2.5 ? "grade--poor" : met < 0.5 ? "grade--great" : "")">@Freshness(met)</span></div>
-                        <div><span>Last moved</span><span>@(idle < 0 ? "Not yet" : idle == 0 ? "Today" : $"{idle} days ago")</span></div>
-                    </div>
-                    <div class="feudcard__foot">
-                        <span class="small muted">@verdict.Advice</span>
-                        @if (verdict.Act && career.NextShow is { } next)
-                        {
-                            <button class="btn btn--sm" @onclick="() => State.OpenShow(next)">Book it on @next.Name</button>
-                        }
-                    </div>
-                </div>
+                <RivalryCard @key="feud" Feud="feud" Compact="true" />
+            }
+            @if (feuds.Count > 0)
+            {
+                <div class="row"><button class="btn btn--ghost" @onclick="() => State.Go(Screen.Feuds)">@(feuds.Count > 4 ? $"All {feuds.Count} rivalries" : "Themes and record book")</button></div>
             }
         </div>
 
@@ -142,26 +121,4 @@ else
             </section>
         </aside>
     </div>
-}
-
-@code {
-    // Comparisons, not a relational switch: "< 0.5" inside a .razor code block is read as a tag.
-    private static string Freshness(double met) =>
-        met >= 2.5 ? $"Seen {Math.Round(met):F0} times. Stale"
-        : met >= 1.5 ? "Met twice. The third should settle it"
-        : met >= 0.5 ? "Met once. A rematch still sells"
-        : "Never met. A first meeting sells";
-
-    private static (string Advice, bool Act) Advice(Feud feud, double met, int idle)
-    {
-        if (feud.Intensity >= FeudIntensity.Hot && met >= 1.5 && met < 2.5)
-            return ("Ready to pay off. The deciding match is the one they want.", true);
-        if (met >= 2.5)
-            return ("Change it or end it. Another straight rematch will cost you.", false);
-        if (idle > 21)
-            return ("Going cold. A segment would keep it alive.", true);
-        if (feud.Intensity >= FeudIntensity.Hot)
-            return ("Hot. A match between them now would draw.", true);
-        return ("Building. Keep feeding it on your shows.", true);
-    }
 }

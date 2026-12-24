@@ -393,13 +393,13 @@ else
             @{ var feuds = State.FeudBook.For(w); }
             @if (feuds.Count == 0 && held.Count == 0)
             {
-                <div class="small muted">No live feuds and no titles.</div>
+                <div class="small muted">No rivalries and no titles.</div>
             }
             @foreach (var feud in feuds.Take(4))
             {
                 <div class="kv">
                     <span>@string.Join(" vs ", feud.CampNames)</span>
-                    <span><span class="badge @FeudUpdates.IntensityBadge(feud.Intensity)">@feud.Intensity</span> @feud.MatchCount match@(feud.MatchCount == 1 ? "" : "es")</span>
+                    <span>Level @feud.Level, @Rivalries.FreshnessWord(feud.Freshness).ToLowerInvariant() · @feud.MatchCount match@(feud.MatchCount == 1 ? "" : "es")</span>
                 </div>
             }
             @foreach (var title in held)

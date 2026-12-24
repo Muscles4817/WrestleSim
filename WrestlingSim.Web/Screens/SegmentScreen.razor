@@ -22,7 +22,7 @@ else
             <div class="score-hero__main">@Shown.Whole(result.AudienceImpact * 10) <span class="muted">/ 100</span></div>
         </div>
         <div>
-            <div class="score-hero__label">Feud heat</div>
+            <div class="score-hero__label">Rivalry heat</div>
             <div class="score-hero__main gold">@Shown.Change(result.HeatGenerated)</div>
         </div>
     </div>
@@ -47,7 +47,7 @@ else
         @if (result.Injured is not null)
         {
             <div class="notice notice--error mt">
-                <strong>@result.Injured.RingName is injured.</strong> The feud picks up an
+                <strong>@result.Injured.RingName is injured.</strong> The rivalry picks up an
                 <span class="badge badge--cyan">InjuryAngle</span> tag.
             </div>
         }
@@ -81,7 +81,7 @@ else
     <div class="wizard-bar">
         <button class="btn btn--ghost" @onclick="() => State.Go(Screen.Exhibition)">← Exhibition start</button>
         <span class="wizard-bar__spacer"></span>
-        <button class="btn" @onclick="() => State.Go(Screen.Feuds)">See the feud book</button>
+        <button class="btn" @onclick="() => State.Go(Screen.Feuds)">See the rivalries</button>
         <button class="btn btn--primary" @onclick="Reset">Book another segment</button>
     </div>
 }

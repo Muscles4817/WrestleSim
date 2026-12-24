@@ -312,6 +312,9 @@ public class GameState
             wrestler.Sharpness = RingCondition.OpeningSharpness(RingCondition.SelfMaintenance(
                 wrestler.Mental?.Psychology ?? 70, wrestler.Mental?.RingIQ ?? 70));
 
+        // Which pairs click is different in every new game.
+        career.FeudBook.Salt = career.Id;
+
         career.OpenBooks(startDate);
 
         // Everybody's ceilings and learning speeds, read or drawn (Growth). A real person's

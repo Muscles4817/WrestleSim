@@ -215,6 +215,7 @@ namespace WrestlingSim.Persistence
             }).ToList(),
 
             Feuds = ToDto(career.FeudBook),
+            FeudSalt = career.FeudBook.Salt is { Length: > 0 } salt ? salt : null,
 
             Shows = career.Shows.Select(ToDto).ToList(),
 
@@ -324,6 +325,7 @@ namespace WrestlingSim.Persistence
                 Brief          = ToDto(m.Plan.Brief),
                 TitleId        = m.Plan.TitleAtStake?.Id,
                 IsBlowOff      = m.Plan.IsBlowOff,
+                Handshake      = m.Plan.Handshake,
                 Beats = m.Plan.Beats.Select(b => new BeatDto
                 {
                     Type          = b.Type,
@@ -749,6 +751,7 @@ namespace WrestlingSim.Persistence
             foreach (var use in dto.Stipulations)
                 career.Stipulations.Restore(use.Stipulation, use.LastUsed);
 
+            career.FeudBook.Salt = dto.FeudSalt ?? "";
             RestoreFeuds(career.FeudBook, dto.Feuds, byId, career.CurrentDate);
 
             RestoreTitles(dto, career, byId);
@@ -788,7 +791,10 @@ namespace WrestlingSim.Persistence
 
                 var feud = book.GetOrCreate(
                     camps.Select(c => (IReadOnlyList<Wrestler>)c!).ToList());
-                feud.RestoreHeat(f.Heat);
+                // Before the ten levels, heat had no ceiling and every rivalry that was kept
+                // going ran past the top stage. Loaded as it stands, those would all arrive as
+                // tens, which are meant to be rare. They come in at level 7 instead.
+                feud.RestoreHeat(f.Rivalry is null ? Math.Min(f.Heat, Feud.LevelHeat[6]) : f.Heat);
                 feud.MatchCount = f.MatchCount;
 
                 // A save from before match-count decay has no freshness state. Seeding it
@@ -821,6 +827,20 @@ namespace WrestlingSim.Persistence
                     f.MatchesSinceHot, f.Distrust, f.ChaptersSettled);
 
                 foreach (var tag in f.History) feud.AddTag(tag);
+
+                // An old save's rivalry is taken as having had its share of both kinds of
+                // development, so it is not told to go back and have a second match.
+                var r = f.Rivalry ?? new RivalryDto { Matches = f.MatchCount, Angles = f.Heat > 0 ? 2 : 0 };
+                feud.RestoreRivalry(r.Freshness, r.Theme, r.UpperHand, r.Wants, ParseOptionalDate(r.WantedSince),
+                    r.LastDelivered, r.Peak, ParseOptionalDate(r.Started), r.BestStars, r.Matches, r.Angles,
+                    ParseOptionalDate(r.WornTo), r.Moments.Select(FromDto), r.Recent,
+                    r.Past.Select(p => new RivalryRecord
+                    {
+                        Names = p.Names, Theme = p.Theme, PeakLevel = p.Peak, Started = ParseOptionalDate(p.Started),
+                        Ended = ParseOptionalDate(p.Ended), Ending = p.Ending, Winner = p.Winner, FinalShow = p.Show,
+                        FinalStars = p.FinalStars, BestStars = p.BestStars, Matches = p.Matches,
+                        Moments = p.Moments.Select(FromDto).ToList()
+                    }));
             }
         }
 
@@ -1312,6 +1332,7 @@ namespace WrestlingSim.Persistence
                     // reloaded card can still put it on the line.
                     TitleAtStake = dto.TitleId is null ? null : titles.Find(dto.TitleId),
                     IsBlowOff    = dto.IsBlowOff,
+                    Handshake    = dto.Handshake,
                     Beats = dto.Beats.Select(x => new MatchBeat
                     {
                         Type      = x.Type,
@@ -1392,6 +1413,36 @@ namespace WrestlingSim.Persistence
             } : null
         };
 
+        private static MomentDto ToDto(RivalryMoment m) =>
+            new() { Date = m.Date is { } d ? Iso(d) : null, Text = m.Text, Major = m.Major };
+
+        private static RivalryMoment FromDto(MomentDto m) => new(ParseOptionalDate(m.Date), m.Text, m.Major);
+
+        private static RivalryDto RivalryOf(Feud f) => new()
+        {
+            Freshness     = Math.Round(f.Freshness, 2),
+            Theme         = f.ChosenTheme,
+            UpperHand     = f.UpperHand,
+            Wants         = f.FansWant,
+            WantedSince   = f.WantedSince is { } since ? Iso(since) : null,
+            LastDelivered = f.LastDelivered,
+            Peak          = f.PeakLevel,
+            Started       = f.Started is { } start ? Iso(start) : null,
+            BestStars     = f.BestStars,
+            Matches       = f.RunMatches,
+            Angles        = f.RunAngles,
+            WornTo        = f.WornTo is { } worn ? Iso(worn) : null,
+            Recent        = [.. f.Recent],
+            Moments       = f.Moments.Select(ToDto).ToList(),
+            Past          = f.Past.Select(p => new RivalryRecordDto
+            {
+                Names = [.. p.Names], Theme = p.Theme, Peak = p.PeakLevel, Ending = p.Ending, Winner = p.Winner,
+                Started = p.Started is { } from ? Iso(from) : null, Ended = p.Ended is { } to ? Iso(to) : null,
+                Show = p.FinalShow, FinalStars = p.FinalStars, BestStars = p.BestStars, Matches = p.Matches,
+                Moments = p.Moments.Select(ToDto).ToList()
+            }).ToList()
+        };
+
         private static List<FeudDto> ToDto(FeudBook book) =>
             book.AllIncludingDormant.Select(f => new FeudDto
                 {
@@ -1412,7 +1463,8 @@ namespace WrestlingSim.Persistence
                     MatchesSinceHot    = f.MatchesSinceHot,
                     ChaptersSettled    = f.ChaptersSettled,
                     Distrust           = Math.Round(f.Distrust, 4),
-                    History            = new List<FeudHistoryTag>(f.History)
+                    History            = new List<FeudHistoryTag>(f.History),
+                    Rivalry            = RivalryOf(f)
                 }).ToList();
 
         private static List<TitleDto> ToDto(TitleRegistry titles) =>

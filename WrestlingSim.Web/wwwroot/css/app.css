@@ -2357,9 +2357,29 @@ table.data tr.is-mine td { background: rgba(245, 185, 59, .06); }
 }
 .feudcard__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; }
 .feudcard__names { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.1; }
-.feudcard__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 18px; }
+.rlevel { display: flex; align-items: center; gap: 12px; }
+.rlevel__n { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; min-width: 1.1em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rlevel__n--top { color: var(--heel); }
+.rlevel__pips { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.rlevel__pip { height: 10px; border-radius: 2px; background: var(--panel-3); overflow: hidden; }
+.rlevel__fill { display: block; height: 100%; }
+.rlevel__fill--warm { background: var(--gold); }
+.rlevel__fill--hot { background: #f2873b; }
+.rlevel__fill--top { background: var(--heel); }
+.rlevel--small { gap: 8px; margin: 6px 0; }
+.rlevel--small .rlevel__n { font-size: 20px; }
+.rlevel--small .rlevel__pip { height: 6px; }
+.rcard__advice { margin: 0; font-weight: 600; }
+.rmoments, .rguide { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.rmoments .is-major { color: var(--gold); }
+.feud__note { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+.rrecord { border-top: 1px solid var(--line-soft); padding: 8px 0; }
+.rrecord summary { display: flex; align-items: center; gap: 12px; cursor: pointer; min-height: 44px; }
+.rrecord__level { font-family: var(--display); font-weight: 700; font-size: 26px; min-width: 1.2em; text-align: center; }
+.rrecord__body { display: grid; }
+.feudcard__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 18px; }
 .feudcard__facts > div { display: flex; flex-direction: column; }
-.feudcard__facts span:first-child { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.feudcard__facts > div > span:first-child { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .feudcard__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 
 /* ── A bar chart drawn with boxes ─────────────────────────────────────────── */

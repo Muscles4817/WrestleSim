@@ -309,7 +309,7 @@ namespace WrestlingSim.Tests
 
             Assert.Equal(Band.Story, ranked[0].Band);
             Assert.Equal("Rival", ranked[0].Wrestler.RingName);
-            Assert.Contains("hot feud with Facing", ranked[0].Reason);
+            Assert.Contains("level 5 rivalry with Facing", ranked[0].Reason);
         }
 
         /// <summary>

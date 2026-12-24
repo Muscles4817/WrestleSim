@@ -155,6 +155,9 @@ namespace WrestlingSim.Models.MatchPlan
         /// </summary>
         public bool IsBlowOff { get; set; }
 
+        /// <summary>They shake hands after the final match. Only means anything on a clean one.</summary>
+        public bool Handshake { get; set; }
+
         /// <summary>
         /// How the match is worked, as the scoring reads it.
         ///

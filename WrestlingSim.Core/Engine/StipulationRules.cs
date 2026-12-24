@@ -141,6 +141,9 @@ namespace WrestlingSim.Engine
             _                              => FeudIntensity.None
         };
 
+        /// <summary>The same thing as the level a player sees.</summary>
+        public static int DemandsLevel(Stipulation stipulation) => Models.MatchPlan.Feud.LevelFor(Models.MatchPlan.Feud.HeatFor(Demands(stipulation)));
+
         /// <summary>
         /// Whether the story earned this, from −1 (absurd) to +1 (earned).
         ///

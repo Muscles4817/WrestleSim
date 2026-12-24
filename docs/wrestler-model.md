@@ -49,7 +49,7 @@ Humourless), five with no opposite, and twelve unlocked by four or five stars in
 
 ## Not built
 
-- The ten-level rivalries, Ladder, Tables, Submission and Iron Man matches, and match styles chosen
+- (The ten-level rivalries that were listed here are built: see [rivalries](rivalries.md).) Ladder, Tables, Submission and Iron Man matches, and match styles chosen
   by the fit between two people. Those are the next step.
 - Traits are fixed. Nobody gains or loses one over a career, except those from style stars.
 - Traits do nothing in a battle royal, and only the injury ones count on a house-show loop.

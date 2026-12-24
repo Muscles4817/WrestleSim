@@ -1,6 +1,7 @@
 using WrestlingSim.Enums;
 using WrestlingSim.Models;
 using WrestlingSim.Models.MatchPlan;
+using WrestlingSim.Models.Segment;
 
 namespace WrestlingSim.Engine
 {
@@ -122,7 +123,8 @@ namespace WrestlingSim.Engine
                 // Stable ordering so the same set of camps always maps to the same feud
                 // whichever way round it is booked.
                 Camps     = Ordered(camps).Select(c => c.ToList()).ToList(),
-                Intensity = FeudIntensity.None
+                Intensity = FeudIntensity.None,
+                Book      = this
             };
             _feuds[key] = feud;
             for (int i = 0; i < feud.Camps.Count; i++)
@@ -211,6 +213,180 @@ namespace WrestlingSim.Engine
             return updates;
         }
 
+        // ── Rivalries (docs/rivalries.md) ────────────────────────────────────
+
+        /// <summary>
+        /// Decides who clicks with whom in this game (<see cref="Rivalries.Chemistry"/>), so a
+        /// pair that was magic in one career may be ordinary in the next. Empty in tests and in
+        /// exhibition, where the answer should be the same every time.
+        /// </summary>
+        public string Salt { get; set; } = "";
+
+        /// <summary>Another rivalry this recent is still taking up somebody's attention.</summary>
+        private const int AttentionDays = 28;
+
+        /// <summary>
+        /// How much of these people's attention a rivalry gets, 0–1. Each other rivalry they are
+        /// in the middle of takes some; the busiest person in it sets the figure. A tag feud and
+        /// the singles feuds inside it are one story, so they do not compete.
+        /// </summary>
+        public double Attention(Feud feud, DateOnly? date)
+        {
+            var people = feud.Participants.ToHashSet();
+            var others = All.Where(f => f != feud && f.Level >= 2
+                    && (date is not { } now || f.LastAdvanced is not { } last || now.DayNumber - last.DayNumber <= AttentionDays)
+                    && f.Participants.Any(people.Contains)
+                    && !f.Participants.All(people.Contains) && !people.All(f.Involves))
+                .ToList();
+            int busiest = people.Count == 0 ? 0 : people.Max(w => others.Count(f => f.Involves(w)));
+            return 1.0 / (1 + 0.25 * busiest);
+        }
+
+        /// <summary>
+        /// Something happened between these sides. <see cref="Record(Wrestler, Wrestler, double, IEnumerable{FeudHistoryTag}?, DateOnly?)"/>
+        /// only adds heat; this is what a show calls, because it knows what kind of thing happened.
+        /// </summary>
+        public FeudUpdate Develop(IReadOnlyList<Wrestler> sideA, IReadOnlyList<Wrestler> sideB,
+            RivalryStep step, IEnumerable<FeudHistoryTag>? tags = null)
+        {
+            var feud = GetOrCreate(sideA, sideB);
+            var before = feud.Intensity;
+            int level = feud.Level;
+            double heat = feud.Heat;
+
+            // Tags first: what the step means depends on what the rivalry is about, and a tag
+            // is part of what has just happened.
+            var newTags = (tags ?? []).Where(feud.AddTag).ToList();
+            var notes = feud.Develop(step with { Attention = Attention(feud, step.Date) });
+
+            return new FeudUpdate
+            {
+                Feud          = feud,
+                HeatAdded     = feud.Heat - heat,
+                HeatAfter     = feud.Heat,
+                LevelAfter    = feud.Intensity,
+                Escalated     = feud.Level > level,
+                PreviousLevel = before,
+                NewTags       = newTags,
+                Level         = feud.Level,
+                LevelBefore   = level,
+                Progress      = feud.LevelProgress,
+                Freshness     = feud.Freshness,
+                Beat          = step.Kind,
+                Notes         = notes
+            };
+        }
+
+        /// <summary>
+        /// A promo or an angle, for everybody in it. The heat is split across the pairs, and two
+        /// people who attacked the same person are partners in it, not rivals.
+        /// </summary>
+        public IReadOnlyList<FeudUpdate> DevelopSegment(Segment segment, double heat,
+            IEnumerable<FeudHistoryTag>? tags = null, RivalryStep? context = null)
+        {
+            var people = segment.Participants;
+            if (people.Count < 2 || heat <= 0) return [];
+
+            var kind = Rivalries.KindOf(segment);
+            var hits = segment.Actions.Where(a => a.IsPhysical && a.Target is not null)
+                .Select(a => (By: a.Performer, On: a.Target!)).Distinct().ToList();
+            bool Partners(Wrestler a, Wrestler b) =>
+                !hits.Contains((a, b)) && !hits.Contains((b, a))
+                && hits.Any(h => h.By == a && hits.Contains((b, h.On)));
+
+            var pairs = new List<(Wrestler A, Wrestler B)>();
+            for (int i = 0; i < people.Count; i++)
+                for (int j = i + 1; j < people.Count; j++)
+                    if (!Partners(people[i], people[j])) pairs.Add((people[i], people[j]));
+            if (pairs.Count == 0) return [];
+
+            var tagList = tags?.ToList() ?? [];
+            return pairs.Select(p =>
+            {
+                bool aHit = hits.Contains((p.A, p.B)), bHit = hits.Contains((p.B, p.A));
+                var step = (context ?? new RivalryStep(kind, 0)) with
+                {
+                    Kind = kind, Heat = heat / pairs.Count,
+                    CameOutAhead = aHit == bHit ? null : aHit ? p.A : p.B
+                };
+                return Develop([p.A], [p.B], step, tagList);
+            }).ToList();
+        }
+
+        /// <summary>People thrown together without it being about any two of them. The heat is split across the pairs.</summary>
+        public IReadOnlyList<FeudUpdate> DevelopTogether(IReadOnlyList<Wrestler> people, double heat,
+            IEnumerable<FeudHistoryTag>? tags, DateOnly? date)
+        {
+            if (people.Count < 2 || heat <= 0) return [];
+            int pairs = people.Count * (people.Count - 1) / 2;
+            var step = new RivalryStep(RivalryBeat.Shared, heat / pairs) { Date = date };
+            var updates = new List<FeudUpdate>();
+            for (int i = 0; i < people.Count; i++)
+                for (int j = i + 1; j < people.Count; j++)
+                    updates.Add(Develop([people[i]], [people[j]], step, tags));
+            return updates;
+        }
+
+        /// <summary>
+        /// A match between two sides: the chapter it adds, and the ending when it was billed as
+        /// the final match. Returns the update, and what the ending left each of them with.
+        /// </summary>
+        public (FeudUpdate Update, IReadOnlyList<StatusChange> Aftermath) DevelopMatch(
+            MatchPlan plan, MatchEngineResult result, FinishWeight weight,
+            DateOnly? date, ShowType? show = null, string? showName = null,
+            bool titleChanged = false, bool championInvolved = false)
+        {
+            bool settled = weight != FinishWeight.Protected;
+            var step = new RivalryStep(Rivalries.KindOf(plan), result.StarRating * 2.0)
+            {
+                Date = date, Show = show, ShowName = showName,
+                Stars = result.StarRating, CameOutAhead = result.Winner, Settled = settled,
+                Dominant = settled && CharacterTypes.ShareFor(plan.Brief, true, 0) > 0.8,
+                TitleChanged = titleChanged, ChampionInvolved = championInvolved || plan.TitleAtStake is not null,
+                Injury = result.Injuries.Count > 0, Final = plan.IsBlowOff
+            };
+            var update = Develop(plan.SideA.Members, plan.SideB.Members, step, [FeudHistoryTag.PriorMatch]);
+            update.Feud.RecordMatch(date);
+
+            // Did this settle anything? Doc 20 §6: a blow-off resolves, and until one does the
+            // audience is being asked to keep caring about a question nobody is answering.
+            if (!plan.IsBlowOff || plan.Feud is not { } final)
+            {
+                double before = update.Feud.Distrust;
+                update.Feud.RecordUnresolved();
+                if (update.Feud.Distrust > before)
+                    update.Say($"{update.Feud.MatchesSinceHot} matches and nothing settled. Fans are " +
+                                     "starting to believe this is not going anywhere.");
+                return (update, []);
+            }
+
+            if (!settled)
+            {
+                final.RecordBrokenPromise();
+                update.Say("It was billed as the final match and it settled nothing. " +
+                                 "Fans were promised an ending and did not get one.");
+                return (update, []);
+            }
+
+            var ending = weight == FinishWeight.Fluke ? RivalryEnding.StolenWin
+                       : plan.Handshake ? RivalryEnding.Handshake : RivalryEnding.CleanWin;
+            var winners = result.WinningSide.Count > 0 ? result.WinningSide : [result.Winner];
+            var losers  = result.LosingSide.Count > 0 ? result.LosingSide : [result.Loser];
+            var aftermath = Rivalries.Aftermath(final, ending, winners, losers, show);
+
+            int ended = final.Level;
+            update.Ended = final.BlowOff(date, ending, result.Winner, showName, result.StarRating);
+            update.Say($"{Rivalries.Name(ending)} at level {ended}. That story is over." +
+                (ended >= 7 && show != ShowType.PremiumEvent ? " Most of what it could have done for them needed a bigger night." : ""));
+            return (update, aftermath);
+        }
+
+        /// <summary>The record book: every finished rivalry worth keeping, the biggest first.</summary>
+        public IReadOnlyList<RivalryRecord> Records =>
+            _feuds.Values.SelectMany(f => f.Past)
+                  .OrderByDescending(r => r.PeakLevel).ThenByDescending(r => r.BestStars)
+                  .ThenByDescending(r => r.Ended).ToList();
+
         // ── Keying ───────────────────────────────────────────────────────────
 
         // Keyed on RealName because RingName changes with a gimmick swap and would
@@ -264,5 +440,26 @@ namespace WrestlingSim.Engine
         public bool Escalated { get; init; }
         public FeudIntensity PreviousLevel { get; init; }
         public List<FeudHistoryTag> NewTags { get; init; } = new();
+
+        /// <summary>0–10 after this, and before it.</summary>
+        public int Level { get; init; }
+        public int LevelBefore { get; init; }
+
+        /// <summary>How far through its level it got, 0–1.</summary>
+        public double Progress { get; init; }
+
+        /// <summary>0–100 after this.</summary>
+        public double Freshness { get; init; } = 100;
+
+        /// <summary>What happened, or null when it was only heat.</summary>
+        public RivalryBeat? Beat { get; init; }
+
+        /// <summary>What it changed, as sentences for the report.</summary>
+        public IReadOnlyList<string> Notes { get => _notes; init => _notes = [.. value]; }
+        private List<string> _notes = new();
+        internal void Say(string note) => _notes.Add(note);
+
+        /// <summary>The record this left, when it ended the rivalry.</summary>
+        public RivalryRecord? Ended { get; internal set; }
     }
 }
